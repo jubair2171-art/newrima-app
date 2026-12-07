@@ -8996,7 +8996,8 @@ function drawDaily(B){
 /* ---------- Previous report ---------- */
 function drawPrev(B){
   const sc=PSC,T=TODAY();
-  const S2=sc.k==='a'?B:sc.k==='mo'?B.filter(o=>o.date.slice(0,7)===sc.v):B.filter(o=>o.date===sc.v);
+  const ed=o=>{const s=stOf(o);return (s==='done'||s==='cancel')?String(o.statusAt||o.date).slice(0,10):o.date};
+  const S2=sc.k==='a'?B:sc.k==='mo'?B.filter(o=>ed(o).slice(0,7)===sc.v):B.filter(o=>ed(o)===sc.v);
   const c=tally(S2);
   const lab=sc.k==='a'?'📊 All orders · A to Z':sc.k==='mo'?MFULL[+sc.v.slice(5,7)-1]+' '+sc.v.slice(0,4):dF(sc.v)+' '+sc.v.slice(0,4);
   renderCard(lab+flTxt(),c.t,SEG3(c));
@@ -9006,16 +9007,16 @@ function drawPrev(B){
     '<i class="sel '+(sc.k==='d'?'on':'')+'">🗓 '+(sc.k==='d'?dF(sc.v):'Date')+' ▾<input type="date" value="'+(sc.k==='d'?sc.v:'')+'" onchange="if(this.value)setPSC(\'d\',this.value)"></i></div>';
   const tabs=[['all','All',c.t,'t-all'],['pending','Pending',c.p,'t-pend'],['done','Done',c.d,'t-done'],['cancel','Cancel',c.c,'t-cancel']];
   $('tl').innerHTML='<div class="tl">'+tabs.map(x=>'<button class="'+x[3]+(PS===x[0]?' on':'')+'" onclick="setPS(\''+x[0]+'\')">'+x[1]+'<span class="c">'+x[2]+'</span></button>').join('')+'</div>';
-  const by={};S2.forEach(o=>{(by[o.date]=by[o.date]||[]).push(o)});
+  const by={};S2.forEach(o=>{(by[ed(o)]=by[ed(o)]||[]).push(o)});
   if(sc.k==='a'&&PS==='all'){
     $('lh').textContent='Tap a month';
-    const mm={};S2.forEach(o=>{(mm[o.date.slice(0,7)]=mm[o.date.slice(0,7)]||[]).push(o)});
+    const mm={};S2.forEach(o=>{const m7=ed(o).slice(0,7);(mm[m7]=mm[m7]||[]).push(o)});
     $('list').innerHTML=Object.keys(mm).sort().reverse().map(m=>{const k=tally(mm[m]);return '<div class="sr" style="margin-bottom:7px;cursor:pointer" onclick="setPSC(\'mo\',\''+m+'\')"><div class="h"><span class="nm">📅 '+MFULL[+m.slice(5,7)-1]+' '+m.slice(0,4)+'</span><span class="tt">'+k.t+' orders</span></div><div class="pl" style="margin-top:5px"><span class="d">Done '+k.d+'</span><span class="c">Cancel '+k.c+'</span><span class="p">Pending '+k.p+'</span></div></div>'}).join('')||'<div class="empty">No orders</div>';
     return}
   const F=PS==='all'?S2:S2.filter(o=>PS==='done'?stOf(o)==='done':PS==='cancel'?stOf(o)==='cancel':isOpen(o));
   $('lh').textContent=(PS==='all'?'All orders':PS==='done'?'Done orders':PS==='cancel'?'Cancelled orders':'Pending orders')+' · '+F.length;
-  const L=sortL(F),sh=L.slice(0,LIM);let last='',html='';
-  sh.forEach(o=>{if(o.date!==last){last=o.date;const k=tally(by[o.date]||[]),dt=new Date(o.date+'T00:00:00Z');
+  const L=sortL(F).map((o,i)=>[o,i]).sort((a,b)=>ed(a[0])<ed(b[0])?1:ed(a[0])>ed(b[0])?-1:a[1]-b[1]).map(x=>x[0]),sh=L.slice(0,LIM);let last='',html='';
+  sh.forEach(o=>{const eo=ed(o);if(eo!==last){last=eo;const k=tally(by[eo]||[]),dt=new Date(eo+'T00:00:00Z');
     html+='<div class="dgb"><b>📅 '+dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+'</b><span class="d">Done '+k.d+'</span><span class="c">Cancel '+k.c+'</span><span class="p">Pending '+k.p+'</span></div>'}
     html+=card(o)});
   if(L.length>LIM)html+='<button class="more" onclick="LIM+=200;draw()">Show more ('+(L.length-LIM)+' left)</button>';
