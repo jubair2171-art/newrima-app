@@ -48,9 +48,10 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 </style></head><body class="pic-guard" oncontextmenu="return false">
 <div id="closed" style="display:none"><div class="bx"><div style="font-size:26px">🔒</div><b style="font-size:13px">This page is closed</b></div></div>
 <div id="gate" style="display:none"><div class="bx"><b style="font-size:13px">🛵 New Rima Daily Update</b>
-<div style="color:#6b7090;font-size:10px;margin:4px 0 10px">Sign in with your Gmail</div>
-<div id="s1"><input id="em" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email"><button class="bd" id="b1" onclick="L1()">Send code</button></div>
-<div id="s2" style="display:none"><div id="sent" style="font-size:9.5px;color:#6b7090;margin-bottom:6px"></div><input id="cd" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code"><button class="bd" id="b2" onclick="L2()">Enter</button></div>
+<div style="color:#6b7090;font-size:10px;margin:4px 0 10px">Enter your Gmail and the PIN</div>
+<input id="em" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email">
+<input id="pn" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off">
+<button class="bd" id="b1" onclick="L1()">Enter</button>
 <div id="lerr"></div></div></div>
 <div id="app" style="display:none">
 <div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
@@ -73,13 +74,13 @@ function thumb(u){return u&&u.indexOf('res.cloudinary.com')>-1?u.replace('/uploa
 /* ---------- sign in ---------- */
 function sess(){try{var s=JSON.parse(localStorage.getItem('nrds')||'null');if(s&&s.exp>Date.now()&&s.email)return s}catch(e){}return null}
 function api(p,b){return fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
-var PEND=null;
-function L1(){var e=$('em').value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(e)){$('lerr').textContent='Enter a Gmail address';return}
-  $('lerr').textContent='';$('b1').disabled=true;$('b1').textContent='Sending…';
-  api('send-code',{email:e}).then(function(j){PEND={email:e,exp:j.exp,sig:j.sig};$('s1').style.display='none';$('s2').style.display='';$('sent').textContent='6-digit code sent to '+e}).catch(function(x){$('lerr').textContent=x.message||'Could not send the code'}).then(function(){$('b1').disabled=false;$('b1').textContent='Send code'})}
-function L2(){var c=$('cd').value.trim();if(!/^\d{6}$/.test(c)){$('lerr').textContent='Enter the 6-digit code';return}
-  $('lerr').textContent='';$('b2').disabled=true;
-  api('verify-code',{email:PEND.email,code:c,exp:PEND.exp,sig:PEND.sig}).then(function(){localStorage.setItem('nrds',JSON.stringify({email:PEND.email,exp:Date.now()+12*3600e3}));start()}).catch(function(x){$('lerr').textContent=x.message||'Wrong code'}).then(function(){$('b2').disabled=false})}
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('nr|'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function L1(){var e=$('em').value.trim().toLowerCase(),p=$('pn').value.trim();
+  if(!/^[^\s@]+@gmail\.com$/.test(e)){$('lerr').textContent='Enter a Gmail address';return}
+  if(!/^\d{4}$/.test(p)){$('lerr').textContent='Enter the 4-digit PIN';return}
+  if(!SNAP||!SNAP.ph){$('lerr').textContent='Please wait a moment and try again';return}
+  sha(p).then(function(h){if(h!==SNAP.ph){$('lerr').textContent='Wrong PIN';return}
+    localStorage.setItem('nrds',JSON.stringify({email:e,ph:h,exp:Date.now()+12*3600e3}));$('lerr').textContent='';R()})}
 function OUT(){try{localStorage.removeItem('nrds')}catch(e){}location.reload()}
 /* ---------- data ---------- */
 function orders(){
@@ -92,7 +93,9 @@ function orders(){
   return L}
 function R(){
   if(!SNAP||SNAP.on===false){$('closed').style.display='flex';$('app').style.display='none';return}
-  $('closed').style.display='none';$('app').style.display='';
+  var S0=sess();
+  if(!S0||S0.ph!==SNAP.ph){$('closed').style.display='none';$('app').style.display='none';$('gate').style.display='flex';return}
+  USER=S0.email;$('gate').style.display='none';$('closed').style.display='none';$('app').style.display='';
   $('dt').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar',weekday:'short',day:'numeric',month:'short'});
   var O=orders(),d=0,c=0,t=0,pr=0,dc=0,anyc=false;
   O.forEach(function(o){if(o.st==='done'){d++;t+=o.pa+o.dc;if(o.cc>0){pr+=o.pa-o.cc;anyc=true}}else{c++;t+=o.got;dc+=o.got}});
@@ -134,8 +137,6 @@ function lg(){
 function T(k){TAB=k;$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
 /* ---------- start ---------- */
 function start(){
-  var s=sess();if(!s){$('gate').style.display='flex';return}
-  USER=s.email;$('gate').style.display='none';
   db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(){SNAP={on:false};R()});
   db.collection('newrima').doc('daily_edits').onSnapshot(function(x){EDITS=(x.exists&&x.data().list)||[];if(SNAP)R()},function(){});
 }
