@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New Rima Daily Update</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#1b1d3a;--mut:#6b7090;--bg:#eef6ff;--card:#fff;--done:#12a05c;--can:#e5484d;--gold:#f5a524;--vio:#6d4aff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:11px;padding-bottom:30px}
+.top{background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff;padding:9px 12px 40px;border-radius:0 0 16px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:12px}.top span{font-size:9px;opacity:.9}.top u{margin-left:8px;cursor:pointer}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-30px 8px 0}
+.s{background:var(--card);border-radius:11px;padding:6px 4px;text-align:center;box-shadow:0 4px 12px rgba(40,50,120,.14)}
+.s small{color:var(--mut);font-size:8.5px;font-weight:600}.s b{display:block;font-size:15px;margin-top:1px}
+.s.a b{color:var(--done)}.s.b b{color:var(--vio)}.s.g b{color:#d97706}
+.row3{display:flex;gap:5px;margin:7px 8px;font-size:9px;font-weight:700}
+.row3 span{flex:1;text-align:center;padding:3px 2px;border-radius:8px;background:var(--card)}
+.d{color:var(--done)}.c{color:var(--can)}
+.tabs{display:flex;gap:5px;margin:0 8px 7px}.tabs b{flex:1;text-align:center;padding:5px;border-radius:8px;background:var(--card);font-size:10px;cursor:pointer}.tabs b.on{background:var(--vio);color:#fff}
+.o{background:var(--card);margin:0 8px 6px;border-radius:11px;padding:6px 8px;border-left:4px solid var(--gold)}
+.o.done{border-color:var(--done)}.o.cancel{border-color:var(--can)}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.no{font-size:12px;font-weight:800}.q{font-size:12px;font-weight:800;color:var(--vio)}
+.dt{color:var(--mut);font-size:9px;margin-top:1px;line-height:1.35}
+.bt{display:grid;grid-template-columns:1fr 1fr 34px;gap:5px;margin-top:5px}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:5px;font-size:10px;cursor:pointer;color:#fff}
+.bd{background:var(--done)}.bc{background:var(--can)}.be{background:#e4e7fb;color:var(--ink)}
+.bt button.off{opacity:.35}
+.pay{margin-top:5px;background:rgba(229,72,77,.1);border-radius:8px;padding:5px}
+.pay div.t{font-weight:700;font-size:9.5px;margin-bottom:4px}.pay .r{display:flex;gap:4px;align-items:center}
+.pay button{background:#fff;color:var(--ink);border:1.5px solid #cfd3ee;flex:1}
+.pay button.y{border-color:var(--done);color:var(--done)}.pay button.n{border-color:var(--can);color:var(--can)}
+input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;border:1.5px solid #cfd3ee;background:#fff;color:var(--ink)}
+.ed{margin-top:5px;background:rgba(109,74,255,.08);border-radius:8px;padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ed label{font-size:8.5px;color:var(--mut);display:block}.ed input{width:100%}.ed .sv{grid-column:1/3;background:var(--vio)}
+.br{background:var(--card);margin:0 8px 6px;border-radius:11px;padding:6px 8px}.br .h{display:flex;justify-content:space-between;font-weight:800;font-size:11px}
+.m{display:flex;gap:8px;margin-top:6px}.m .ph{position:relative;width:54px;height:54px;border-radius:9px;background:#e6eaf8;overflow:hidden;flex:none}
+.m .ph img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.m .ph i{position:absolute;inset:0}
+.m .tx{flex:1}.m .tx .n{font-weight:700;font-size:10px;display:flex;justify-content:space-between}
+.m .tx .s2{color:var(--mut);font-size:9px}
+.z{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.z i{font-style:normal;font-size:9px;background:rgba(109,74,255,.12);color:var(--vio);padding:1px 5px;border-radius:6px;font-weight:700}
+.foot{margin:12px;color:var(--mut);font-size:9px;text-align:center}
+#gate,#closed{position:fixed;inset:0;background:linear-gradient(135deg,#6d4aff,#0ea5e9);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
+.bx{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:300px;text-align:center}
+.bx input{width:100%;margin-bottom:7px;padding:9px;font-size:12px}.bx button{width:100%;padding:9px;font-size:12px}
+#lerr{color:var(--can);font-size:10px;margin-top:6px;min-height:12px}
+.pic-guard{-webkit-touch-callout:none;user-select:none}
+</style></head><body class="pic-guard" oncontextmenu="return false">
+<div id="closed" style="display:none"><div class="bx"><div style="font-size:26px">🔒</div><b style="font-size:13px">This page is closed</b></div></div>
+<div id="gate" style="display:none"><div class="bx"><b style="font-size:13px">🛵 New Rima Daily Update</b>
+<div style="color:#6b7090;font-size:10px;margin:4px 0 10px">Sign in with your Gmail</div>
+<div id="s1"><input id="em" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email"><button class="bd" id="b1" onclick="L1()">Send code</button></div>
+<div id="s2" style="display:none"><div id="sent" style="font-size:9.5px;color:#6b7090;margin-bottom:6px"></div><input id="cd" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code"><button class="bd" id="b2" onclick="L2()">Enter</button></div>
+<div id="lerr"></div></div></div>
+<div id="app" style="display:none">
+<div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
+<div id="tp"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
+<div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
+<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Today</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
+<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div>
+<div class="foot" id="ft"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBctrsR7q0srHAgIHEZnltolhqVhQDgv2E",authDomain:"newrima-app.firebaseapp.com",projectId:"newrima-app",storageBucket:"newrima-app.firebasestorage.app",messagingSenderId:"491608219375"});
+var db=firebase.firestore(),SNAP=null,EDITS=[],USER='',TAB=1,OPEN={},ASK={},EDT={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function todayQ(){return new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar'})}
+function fmtT(t){try{return new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Qatar',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function thumb(u){return u&&u.indexOf('res.cloudinary.com')>-1?u.replace('/upload/','/upload/w_160,h_160,c_fill,q_auto/'):u}
+/* ---------- sign in ---------- */
+function sess(){try{var s=JSON.parse(localStorage.getItem('nrds')||'null');if(s&&s.exp>Date.now()&&s.email)return s}catch(e){}return null}
+function api(p,b){return fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+var PEND=null;
+function L1(){var e=$('em').value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(e)){$('lerr').textContent='Enter a Gmail address';return}
+  $('lerr').textContent='';$('b1').disabled=true;$('b1').textContent='Sending…';
+  api('send-code',{email:e}).then(function(j){PEND={email:e,exp:j.exp,sig:j.sig};$('s1').style.display='none';$('s2').style.display='';$('sent').textContent='6-digit code sent to '+e}).catch(function(x){$('lerr').textContent=x.message||'Could not send the code'}).then(function(){$('b1').disabled=false;$('b1').textContent='Send code'})}
+function L2(){var c=$('cd').value.trim();if(!/^\d{6}$/.test(c)){$('lerr').textContent='Enter the 6-digit code';return}
+  $('lerr').textContent='';$('b2').disabled=true;
+  api('verify-code',{email:PEND.email,code:c,exp:PEND.exp,sig:PEND.sig}).then(function(){localStorage.setItem('nrds',JSON.stringify({email:PEND.email,exp:Date.now()+12*3600e3}));start()}).catch(function(x){$('lerr').textContent=x.message||'Wrong code'}).then(function(){$('b2').disabled=false})}
+function OUT(){try{localStorage.removeItem('nrds')}catch(e){}location.reload()}
+/* ---------- data ---------- */
+function orders(){
+  if(!SNAP||SNAP.date!==todayQ())return [];
+  var L=(SNAP.orders||[]).map(function(o){return Object.assign({},o)});
+  EDITS.slice().sort(function(a,b){return a.at-b.at}).forEach(function(e){
+    var o=L.find(function(x){return x.id===e.oid});if(!o)return;
+    if(e.act==='st'){if(e.st==='done'){o.st='done';o.got=0}else{o.st='cancel';o.got=+e.got||0}}
+    else if(e.act==='ed'){if(e.n)o.n=e.n;if(e.pa!=null)o.pa=+e.pa}});
+  return L}
+function R(){
+  if(!SNAP||SNAP.on===false){$('closed').style.display='flex';$('app').style.display='none';return}
+  $('closed').style.display='none';$('app').style.display='';
+  $('dt').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar',weekday:'short',day:'numeric',month:'short'});
+  var O=orders(),d=0,c=0,t=0,pr=0,dc=0,anyc=false;
+  O.forEach(function(o){if(o.st==='done'){d++;t+=o.pa+o.dc;if(o.cc>0){pr+=o.pa-o.cc;anyc=true}}else{c++;t+=o.got;dc+=o.got}});
+  $('n').textContent=d;$('amt').textContent=t;$('pf').textContent=anyc?pr:'–';$('nd').textContent=d;$('nc').textContent=c;$('ndc').textContent=dc;
+  $('list').innerHTML=O.length?O.map(card).join(''):'<div class="foot">No orders yet today</div>';
+  inv();lg();
+  $('ft').textContent='Updated '+fmtT(SNAP.at)}
+function card(o){
+  var cls=o.st==='done'?'done':'cancel',h='<div class="o '+cls+'"><div class="oh"><span class="no">'+esc(o.n)+'</span><span class="q">QR '+(o.pa+(o.st==='done'?o.dc:0))+'</span></div>'
+   +'<div class="dt">📞 '+(esc(o.ph)||'–')+' · 🚚 DC '+(o.dc?o.dc:'Free')+(o.st!=='done'?' · charge paid QR '+o.got:'')+'</div>';
+  if(ASK[o.id]){h+='<div class="pay"><div class="t">🚫 Cancelled · charge paid?</div>'+(ASK[o.id]===2?'<div class="r">QR <input id="g'+o.id+'" type="number" inputmode="numeric" placeholder="0" value="'+o.dc+'"><button class="y" onclick="CG(\''+o.id+'\')">Save</button></div>':'<div class="r"><button class="y" onclick="ASK[\''+o.id+'\']=2;R()">💵 Yes</button><button class="n" onclick="CN(\''+o.id+'\',0)">No</button></div>')+'</div>'}
+  else h+='<div class="bt"><button class="bd'+(o.st==='done'?'':' off')+'" onclick="DN(\''+o.id+'\')">✓ Done</button><button class="bc'+(o.st==='done'?' off':'')+'" onclick="ASK[\''+o.id+'\']=1;R()">✕ Cancel</button><button class="be" onclick="EDT[\''+o.id+'\']=!EDT[\''+o.id+'\'];R()">✎</button></div>';
+  if(EDT[o.id])h+='<div class="ed"><div><label>Order number</label><input id="en'+o.id+'" value="'+esc(o.n)+'"></div><div><label>Price</label><input id="ea'+o.id+'" type="number" value="'+o.pa+'"></div><div style="grid-column:1/3"><label>Mobile (locked)</label><input value="'+esc(o.ph)+'" disabled></div><button class="sv" onclick="SV(\''+o.id+'\')">Save</button></div>';
+  return h+'</div>'}
+function push(e){e.id='e'+Date.now()+Math.random().toString(36).slice(2,6);e.email=USER;e.at=Date.now();
+  return db.collection('newrima').doc('daily_edits').set({list:firebase.firestore.FieldValue.arrayUnion(e)},{merge:true}).catch(function(x){alert('Could not save: '+x.message)})}
+function DN(id){push({act:'st',oid:id,st:'done'})}
+function CN(id,g){delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
+function CG(id){var g=+$('g'+id).value||0;delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
+function SV(id){var n=$('en'+id).value.trim(),a=+$('ea'+id).value;delete EDT[id];push({act:'ed',oid:id,n:n,pa:isNaN(a)?null:a})}
+/* ---------- inventory ---------- */
+function inv(){
+  var S=(SNAP.shoes||[]),tot=0,B={};
+  S.forEach(function(p){tot+=p.t;(B[p.b]=B[p.b]||[]).push(p)});
+  var h='<div class="br" style="background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff"><div class="h"><span>👟 Total shoes</span><span>'+tot+' pairs</span></div></div>';
+  Object.keys(B).sort().forEach(function(b){var c=0;B[b].forEach(function(p){c+=p.t});
+    h+='<div class="br"><div class="h" style="cursor:pointer" onclick="OPEN[\''+esc(b).replace(/'/g,'')+'\']=!OPEN[\''+esc(b).replace(/'/g,'')+'\'];inv2()"><span>'+esc(b)+'</span><span>'+c+' pairs ▾</span></div>';
+    if(OPEN[b.replace(/'/g,'')])B[b].forEach(function(p){
+      var sz=Object.keys(p.st).filter(function(z){return +p.st[z]>0}).sort(function(a,b){return a-b}).map(function(z){return '<i>'+esc(z)+' × '+p.st[z]+'</i>'}).join('');
+      h+='<div class="m"><div class="ph">'+(p.im?'<img src="'+esc(thumb(p.im))+'" draggable="false" alt="">':'')+'<i></i></div><div class="tx"><div class="n"><span>'+esc(p.n)+'</span><span>'+p.t+' pairs</span></div><div class="s2">'+esc([p.c,p.m].filter(Boolean).join(' · '))+'</div><div class="z">'+sz+'</div></div></div>'});
+    h+='</div>'});
+  $('inv').innerHTML=h}
+function inv2(){inv()}
+function lg(){
+  var L=(SNAP.log||[]).map(function(l){return{u:l.u,t:l.t,m:l.m}});
+  EDITS.forEach(function(e){L.push({u:e.email,t:e.at,m:(e.act==='st'?'Status → '+e.st+(e.got?' (charge QR '+e.got+')':''):'Edit → '+(e.n||'')+' / QR '+e.pa)+' · waiting'})});
+  L.sort(function(a,b){return b.t-a.t});
+  $('lg').innerHTML=L.length?L.map(function(l){return '<div class="br"><div class="h"><span>'+esc(l.u)+'</span><span style="font-weight:600;color:#6b7090">'+fmtT(l.t)+'</span></div><div class="dt">'+esc(l.m)+'</div></div>'}).join(''):'<div class="foot">No changes yet</div>'}
+function T(k){TAB=k;$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
+/* ---------- start ---------- */
+function start(){
+  var s=sess();if(!s){$('gate').style.display='flex';return}
+  USER=s.email;$('gate').style.display='none';
+  db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(){SNAP={on:false};R()});
+  db.collection('newrima').doc('daily_edits').onSnapshot(function(x){EDITS=(x.exists&&x.data().list)||[];if(SNAP)R()},function(){});
+}
+start();
+</script></body></html>
