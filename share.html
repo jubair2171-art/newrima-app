@@ -92,7 +92,7 @@ function orders(){
     else if(e.act==='ed'){if(e.n)o.n=e.n;if(e.pa!=null)o.pa=+e.pa}});
   return L}
 function R(){
-  if(!SNAP||SNAP.on===false){$('closed').style.display='flex';$('app').style.display='none';return}
+  if(!SNAP||SNAP.on===false){$('closed').querySelector('b').textContent=SNAP&&SNAP.err?'Cannot connect ('+SNAP.err+')':'This page is closed';$('closed').style.display='flex';$('app').style.display='none';return}
   var S0=sess();
   if(!S0||S0.ph!==SNAP.ph){$('closed').style.display='none';$('app').style.display='none';$('gate').style.display='flex';return}
   USER=S0.email;$('gate').style.display='none';$('closed').style.display='none';$('app').style.display='';
@@ -137,7 +137,7 @@ function lg(){
 function T(k){TAB=k;$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
 /* ---------- start ---------- */
 function start(){
-  db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(){SNAP={on:false};R()});
+  db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(e){SNAP={on:false,err:String(e&&e.code||'error')};R()});
   db.collection('newrima').doc('daily_edits').onSnapshot(function(x){EDITS=(x.exists&&x.data().list)||[];if(SNAP)R()},function(){});
 }
 start();
