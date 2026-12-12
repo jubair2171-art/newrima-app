@@ -442,6 +442,17 @@ body.nrbg{background:transparent!important}
 #shoes-models-list .cards-grid{gap:.35rem!important}
 #shoes-models-list .card>div:first-child{height:92px!important}
 #shoes-models-list .card>div:nth-child(2){padding:.25rem!important;zoom:.85}
+
+/* portal-87: Personal Inventory shoes = smaller (compact) */
+#shoes-models-list.pi-compact div[style*="flex:0 0 108px"]{width:70px!important;height:70px!important;flex:0 0 70px!important;border-radius:9px!important}
+#shoes-models-list.pi-compact div[onclick^="openDetail"]{gap:.45rem!important;padding:.3rem 0!important}
+#shoes-models-list.pi-compact div[onclick^="openDetail"] div[style*="font-weight:800;font-size:0.9rem"]{font-size:.7rem!important;min-height:0!important}
+#shoes-models-list.pi-compact div[onclick^="openDetail"] span[style*="border-radius:6px"]{font-size:.46rem!important;padding:0 .25rem!important}
+#shoes-models-list.pi-compact div[onclick^="openDetail"] div[style*="font-size:0.6rem"]{font-size:.5rem!important}
+#shoes-models-list.pi-compact div[style*="letter-spacing:0.04em"]{font-size:.55rem!important;padding:.18rem .5rem!important;margin:.3rem 0 .15rem!important}
+#shoes-models-list.pi-compact div[onclick^="openAddShoeVariant"]{font-size:.6rem!important;padding:.2rem!important;margin-top:.3rem!important;border-radius:7px!important}
+#shoes-models-list.pi-compact div[style*="height:6px"]{margin:.45rem 0!important;height:4px!important}
+#shoes-models-list.pi-compact [onclick^="toggleShoeModel"]{font-size:.6rem!important}
 /* ===== v50 compact: slim top bar, content up, everything smaller ===== */
 .topbar{padding:.22rem .6rem!important;gap:.4rem;flex-wrap:nowrap}
 .topbar-logo{font-size:.78rem!important;line-height:1.1;white-space:nowrap}
@@ -650,7 +661,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     <div class="page" id="page-shoes"><button class="back-btn" onclick="goTo(getBackPage())">← Back</button><div class="page-header"><div class="page-title" id="title-shoes-brand">👟 Shoes</div></div><div class="folder-grid-sm" id="shoes-brand-tabs" style="grid-template-columns:none;display:flex;overflow-x:auto;gap:0.4rem;margin-bottom:0.9rem;padding-bottom:0.3rem;"></div><div id="shoes-brand-edit-row" style="display:none;gap:0.4rem;justify-content:flex-end;margin-bottom:1rem;"></div><div id="shoes-models-list"></div></div>
     <div class="page" id="page-shoes-country"><button class="back-btn" onclick="goTo('shoes')">← Back</button><div class="page-header"><div class="page-title" id="title-country">Made In</div></div><div id="country-folders"></div></div>
     <div class="page" id="page-shoes-range"><button class="back-btn" onclick="goTo('shoes-country')">← Back</button><div class="page-header"><div class="page-title" id="title-range">Size Range</div></div><div id="range-folders"></div></div>
-    <div class="page" id="page-shoes-names"><button class="back-btn" onclick="goTo('shoes-range')">← Back</button><div class="page-header"><div class="page-title" id="title-names">Models</div></div><div id="names-manage"></div></div>
+    <div class="page" id="page-shoes-names"><button class="back-btn" onclick="goTo('shoes-country')">← Back</button><div class="page-header"><div class="page-title" id="title-names">Models</div></div><div id="names-manage"></div></div>
     <div class="page" id="page-shoes-products"><button class="back-btn" onclick="goTo('shoes-names')">← Back</button><div class="page-header"><div class="page-title" id="title-products">Products</div></div><div class="cards-grid" id="shoes-cards"></div></div>
     <div class="page" id="page-clothes"><button class="back-btn" onclick="goTo('inventory')">← Back</button><div class="page-header"><div class="page-title">👕 Clothes</div></div><div class="cards-grid" id="clothes-cards"></div></div>
     <div class="page" id="page-accessory-types"><button class="back-btn" onclick="goTo('inventory')">← Back</button><div class="page-header"><div class="page-title">📱 Accessories</div></div><div class="folder-grid-sm" id="accessory-types-folders"></div></div>
@@ -1368,6 +1379,85 @@ function save(){
   return nrSaveQ;
 }
 
+
+/* ===== New Rima Daily Update (shareable link) ===== */
+var NR_SH={t:null,unsub:null,ph:null};
+function nrShareCfg(){if(!D.dailyShare)D.dailyShare={on:false};return D.dailyShare}
+function nrShDmy(x){x=String(x||'');var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(x);return m?m[3]+'/'+m[2]+'/'+m[1]:x}
+function nrShPhones(){
+  if(NR_SH.ph)return NR_SH.ph;var map={};
+  try{var el=document.getElementById('cu-src');var t=el?el.textContent:'';var i=t.indexOf('id="HJ">');
+    if(i>-1){var j=t.indexOf('<\\/script>',i);if(j<0)j=t.indexOf('<'+'/script>',i);var o=JSON.parse(t.slice(i+8,j));
+      (o.orders||[]).forEach(function(r){map[String(r.key||'').toUpperCase().replace(/\s+/g,'')]=r.phone||''})}}catch(e){}
+  NR_SH.ph=map;return map}
+function nrSha(t){try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('nr|'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}catch(e){return Promise.resolve('')}}
+function nrSharePublish(){
+  var c=nrShareCfg(),ref=db.collection('newrima').doc('daily_share');
+  if(!c.on)return ref.set({on:false,at:Date.now()}).catch(function(){});
+  if(!c.pin)c.pin=String(Math.floor(1000+Math.random()*9000));
+  return nrSha(c.pin).then(function(h){return nrSharePub2(h)});
+}
+function nrSharePub2(pinHash){
+  var ref=db.collection('newrima').doc('daily_share');
+  var today=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar'});
+  var ph=nrShPhones(),ce=D.customerEdits||{};
+  var orders=(D.deliveryOrders||[]).filter(function(o){return nrShDmy(o.date)===today}).map(function(o){
+    var k=String(o.orderNum||'').toUpperCase().replace(/\s+/g,''),e=ce[k]||{},st=o.status||'done',dcn=+o.deliveryCharge||0;
+    return {id:o.id,n:String(o.orderNum||''),ph:String(e.phone||ph[k]||''),pa:+o.productAmount||0,
+      dc:(o.dcOrig!=null?+o.dcOrig:dcn),got:(st==='done'?0:dcn),cc:+o.copyCost||0,st:st,t:o.time||''}});
+  var shoes=((D.personalInventory||{}).shoes||[]).map(function(p){
+    var st=p.stock||{},tot=0;Object.keys(st).forEach(function(z){tot+=(+st[z]||0)});
+    var im=(p.design&&p.design[0])||(p.raw&&p.raw[0])||'';if(im&&typeof im==='object')im=im.url||'';
+    if(String(im).indexOf('http')!==0)im='';
+    return {b:p.brand||'',n:p.name||'',c:(p.colors||[]).map(function(x){return x&&x.name||x}).join(', '),m:p.made||'',im:im,st:st,t:tot}}).filter(function(x){return x.t>0});
+  return ref.set({on:true,at:Date.now(),date:today,ph:pinHash,orders:orders,shoes:shoes,log:(D.dailyShareLog||[]).slice(0,60)}).catch(function(e){console.log('share publish',e)});
+}
+function nrShareSoon(){if(!nrShareCfg().on)return;clearTimeout(NR_SH.t);NR_SH.t=setTimeout(nrSharePublish,2500)}
+function nrShareInit(){
+  if(NR_SH.unsub||role!=='owner')return;
+  NR_SH.unsub=db.collection('newrima').doc('daily_edits').onSnapshot(function(s){
+    var l=(s.exists&&s.data().list)||[];if(l.length)nrShareApply(l)},function(){});
+}
+function nrShareApply(list){
+  if(!nrShareCfg().on)return;var ch=false,done=[];
+  list.forEach(function(e){
+    var o=(D.deliveryOrders||[]).find(function(x){return x.id===e.oid});
+    if(!o){done.push(e.id);return}
+    var msg='';
+    if(e.act==='st'){
+      if(o.dcOrig==null)o.dcOrig=+o.deliveryCharge||0;
+      if(e.st==='done'){o.status='done';o.deliveryCharge=o.dcOrig;o.amount=(+o.productAmount||0)+o.deliveryCharge;msg=o.orderNum+' → Done'}
+      else{o.status='cancel';o.deliveryCharge=+e.got||0;o.amount=o.deliveryCharge;msg=o.orderNum+' → Cancel'+(e.got?', charge QR '+e.got:', no charge')}
+      ch=true;
+    }else if(e.act==='ed'){
+      var old=o.orderNum+' / QR '+o.productAmount;
+      if(e.n)o.orderNum=e.n;
+      if(e.pa!=null&&e.pa>=0){o.productAmount=+e.pa;if((o.status||'done')==='done'){o.amount=o.productAmount+(+o.deliveryCharge||0);o.amountCash=Math.max(0,o.productAmount-(+o.amountOnline||0))}}
+      msg='Edited '+o.orderNum+' (was '+old+')';ch=true;
+    }
+    if(msg)(D.dailyShareLog=D.dailyShareLog||[]).unshift({u:e.email,t:e.at,m:msg});
+    done.push(e.id);
+  });
+  D.dailyShareLog=(D.dailyShareLog||[]).slice(0,200);
+  var ref=db.collection('newrima').doc('daily_edits');
+  ref.get().then(function(s){var cur=(s.exists&&s.data().list)||[];return ref.set({list:cur.filter(function(x){return done.indexOf(x.id)<0})})}).catch(function(){});
+  if(ch){save();try{showNotif('Daily Update: changes applied')}catch(e){}}else nrShareSoon();
+}
+function nrShareToggle(){var c=nrShareCfg();c.on=!c.on;if(c.on&&!c.pin)c.pin=String(Math.floor(1000+Math.random()*9000));save();nrSharePublish();renderPersonalInventoryPage()}
+function nrSharePin(){var c=nrShareCfg();var v=prompt('New 4-digit PIN for the Daily Update link',c.pin||'');if(v===null)return;v=String(v).trim();if(!/^\d{4}$/.test(v)){alert('PIN must be 4 digits');return}c.pin=v;save();nrSharePublish();renderPersonalInventoryPage();showNotif('PIN changed')}
+function nrShareCopy(){var u=location.origin+'/share.html';try{navigator.clipboard.writeText(u);showNotif('Link copied')}catch(e){prompt('Copy this link',u)}}
+function nrShareCard(){
+  if(role!=='owner')return '';var c=nrShareCfg();
+  return '<div style="background:#fff;border-radius:14px;padding:0.7rem 0.8rem;margin-bottom:0.8rem;box-shadow:0 2px 10px rgba(0,0,0,.08)">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:0.85rem">🔗 Daily Update link</div>'
+   +'<div onclick="nrShareToggle()" style="width:46px;height:24px;border-radius:99px;background:'+(c.on?'#12a05c':'#c9cde0')+';position:relative;cursor:pointer"><div style="position:absolute;top:3px;'+(c.on?'right':'left')+':3px;width:18px;height:18px;border-radius:50%;background:#fff"></div></div></div>'
+   +'<div style="font-size:0.68rem;color:#777;margin-top:4px">'+(c.on?'ON · link is working':'OFF · link is closed')+'</div>'
+   +(c.on?'<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><div style="font-size:0.72rem;font-weight:800">PIN '+(c.pin||'')+'</div><button class="btn" style="padding:3px 8px;font-size:0.68rem" onclick="nrSharePin()">Change</button></div><div style="display:flex;gap:6px;margin-top:6px"><div style="flex:1;font-size:0.68rem;background:#f3f5fb;border-radius:8px;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+location.origin+'/share.html</div><button class="btn btn-gold" style="padding:4px 10px;font-size:0.7rem" onclick="nrShareCopy()">Copy</button></div>':'')
+   +'</div>';
+}
+(function(){var _s=save;save=function(){var r=_s.apply(this,arguments);try{nrShareSoon()}catch(e){}return r}})();
+/* ===== end Daily Update ===== */
+
 async function loadData(){
   try{
     const snap=await DATA_REF.get();
@@ -1404,6 +1494,12 @@ async function loadData(){
   if(!D.backedUpMediaUrls)D.backedUpMediaUrls=[];
   if(!D.products.shoes)D.products.shoes=[];
   if(!D.products.clothes)D.products.clothes=[];
+  /* portal-89: clothes must not carry shoe numbers (36-47): drop empty ones, keep any with stock */
+  D.products.clothes.forEach(function(p){if(!p||!Array.isArray(p.sizes))return;if(!p.stock)p.stock={};
+    var cl=['S','M','L','XL','XXL','3XL'];
+    p.sizes=p.sizes.filter(function(z){return cl.indexOf(z)>=0||(Number(p.stock[z])||0)>0;});
+    Object.keys(p.stock).forEach(function(z){if(cl.indexOf(z)<0&&!(Number(p.stock[z])>0))delete p.stock[z];});
+    p.sizes.sort(function(a,b){var A=cl.indexOf(a),B=cl.indexOf(b);return (A<0?99:A)-(B<0?99:B);});});
   if(!D.products.accessories)D.products.accessories=[];
   if(!D.personalInventory)D.personalInventory={shoes:[],clothes:[],accessories:[]};
   if(!D.personalInventory.shoes)D.personalInventory.shoes=[];
@@ -1424,12 +1520,12 @@ async function loadData(){
   D.products.shoes.forEach(p=>{
     if(!p.colors)p.colors=[];if(!p.raw)p.raw=[];if(!p.design)p.design=[];
     if(!p.video)p.video=[];if(!p.stock)p.stock={};if(!p.sizes)p.sizes=[];
-    if(!p.made)p.made='Other';if(!p.sizeRange)p.sizeRange='36-41';
+    if(!p.made)p.made='Other';p.sizeRange='36-46';
   });
   (D.personalInventory.shoes||[]).forEach(p=>{
     if(!p.colors)p.colors=[];if(!p.raw)p.raw=[];if(!p.design)p.design=[];
     if(!p.video)p.video=[];if(!p.stock)p.stock={};if(!p.sizes)p.sizes=[];
-    if(!p.made)p.made='Other';if(!p.sizeRange)p.sizeRange='36-41';
+    if(!p.made)p.made='Other';p.sizeRange='36-46';
   });
   document.getElementById('loadingScreen').style.display='none';
   document.getElementById('loginPage').style.display='flex';
@@ -1476,11 +1572,14 @@ const COUNTRIES=['Vietnam','China','Indonesia','Turkey','Bangladesh','Other'];
 const COUNTRY_FLAGS={'Vietnam':'🇻🇳','China':'🇨🇳','Indonesia':'🇮🇩','Turkey':'🇹🇷','Bangladesh':'🇧🇩','Other':'🌍'};
 const COUNTRY_CLS={'Vietnam':'folder-vietnam','China':'folder-china','Indonesia':'folder-indonesia','Turkey':'folder-turkey','Bangladesh':'folder-bangladesh','Other':'folder-other'};
 const SIZE_RANGES=[
-  {id:'36-41',label:'36 — 41',sizes:['36','37','38','39','40','41'],cls:'folder-range1'},
-  {id:'40-47',label:'40 — 47',sizes:['40','41','42','43','44','45','46','47'],cls:'folder-range2'},
-  {id:'36-47',label:'36 — 47',sizes:['36','37','38','39','40','41','42','43','44','45','46','47'],cls:'folder-range3'},
+  {id:'36-46',label:'36 — 46',sizes:['36','37','38','39','40','41','42','43','44','45','46'],cls:'folder-range3'}
 ];
 const ALL_SIZES=['36','37','38','39','40','41','42','43','44','45','46','47'];
+const CLOTH_SIZES=['S','M','L','XL','XXL','3XL'];
+function szWithExtra(p,base){const a=base.slice();(p.sizes||[]).concat(Object.keys(p.stock||{}).filter(function(z){return (Number(p.stock[z])||0)>0;})).forEach(function(z){if(/^\d+$/.test(z)&&a.indexOf(z)<0)a.push(z);});return a.sort(function(x,y){return Number(x)-Number(y);});}
+function szUnion(p){const a=(p.sizes||[]).slice();Object.keys(p.stock||{}).forEach(function(z){if(a.indexOf(z)<0&&(Number(p.stock[z])||0)>0)a.push(z);});return a;}
+function szListFor(cat){return cat==='clothes'?CLOTH_SIZES:ALL_SIZES;}
+function szSort(a,b){const A=CLOTH_SIZES.indexOf(a),B=CLOTH_SIZES.indexOf(b);if(A>=0||B>=0)return (A<0?99:A)-(B<0?99:B);return Number(a)-Number(b);}
 const CLOUD_NAME='desq4umco',UPLOAD_PRESET='newrima';
 
 // LOGIN
@@ -1747,6 +1846,7 @@ function renderGenericCatPage(){renderCards(curGenericCat,'generic-cat-cards');}
 
 // HOME
 function renderHome(){
+  try{nrShareInit()}catch(e){}
   const greetMap={operator:'👨‍💼 Operator Panel',online:'🌐 Online Department',delivery:'🚚 Delivery Department',owner:'👑 Owner Panel'};
   document.getElementById('home-greeting').textContent=greetMap[role]||'Welcome';
 
@@ -1878,20 +1978,60 @@ function renderBrandsPage(){
   renderShoeModelsForBrand(edit);
 }
 function selBrand(b){curBrand=b;nrMadeF='all';renderBrandsPage();}
+
+/* ===== portal-85: Personal Inventory new look (same design as Daily Update inventory) ===== */
+function piPairs(p){return Object.values(p.stock||{}).reduce((a,b)=>a+(Number(b)||0),0);}
+function piRowHTML(p,edit){
+  const colName=(p.colors&&p.colors[0]&&p.colors[0].name)||'';
+  const hex=(p.colors&&p.colors[0]&&p.colors[0].hex)||'#ccc';
+  const sizes=(p.sizes||[]).slice().sort((a,b)=>parseFloat(a)-parseFloat(b));
+  const chips=sizes.map(sz=>{const n=Number((p.stock||{})[sz])||0;
+    if(n<=0)return `<b style="font-size:9px;background:#eeeae2;color:#b5b0a6;padding:1px 5px;border-radius:6px;text-decoration:line-through;">${sz}</b>`;
+    return `<b style="font-size:9px;padding:1px 5px;border-radius:6px;${n===1?'background:rgba(229,72,77,.13);color:#e5484d;':'background:rgba(109,74,255,.12);color:#6d4aff;'}">${sz} × ${n}</b>`;}).join('');
+  const img=(p.design&&p.design[0])||(p.raw&&p.raw[0])||'';
+  const imgH=img?`<img src="${img}" loading="lazy" style="width:100%;height:100%;object-fit:cover;"/>`:`<span style="font-size:24px;">👟</span>`;
+  const flag=(typeof COUNTRY_FLAGS!=='undefined'&&COUNTRY_FLAGS[p.made])||'🌍';
+  const pid=String(p.id).replace(/'/g,"\\'");
+  const own=edit?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:9px;">
+      <span style="color:#6b7090;">Cost <em style="font-style:normal;color:#12a05c;font-weight:800;">QR ${nrShow(p.cost||0)}</em> · Sell ${p.last||p.reg||0}</span>
+      <div style="display:flex;gap:4px;"><button onclick="event.stopPropagation();openDetail('shoes','${pid}')" style="border:0;border-radius:7px;padding:3px 8px;font-size:9px;font-weight:800;background:#12a05c;color:#fff;">Sold</button><button onclick="event.stopPropagation();openDetail('shoes','${pid}')" style="border:0;border-radius:7px;padding:3px 8px;font-size:9px;font-weight:800;background:#e4e7fb;color:#1b1d3a;">✎</button></div></div>`:'';
+  return `<div onclick="openDetail('shoes','${pid}')" style="display:flex;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid #eceffa;cursor:pointer;">
+    <div style="width:64px;height:64px;flex:none;border-radius:9px;background:#f2f0ea;display:flex;align-items:center;justify-content:center;overflow:hidden;">${imgH}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;justify-content:space-between;gap:4px;font-weight:700;font-size:10.5px;"><span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${colName?`<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${hex};border:1.5px solid #cfcac0;"></i>${(typeof ipEsc==='function')?ipEsc(colName):colName}`:'<span style="color:#d9822b;">No colour</span>'}${edit?`<span onclick="event.stopPropagation();openInvColor('${pid}')" style="font-size:9px;color:#5a4fcf;">✏️</span>`:''}</span><span>${piPairs(p)} pairs</span></div>
+      <div style="color:#6b7090;font-size:9px;margin-top:1px;">${flag} ${p.made||'—'}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">${chips}</div>
+      ${own}
+    </div></div>`;
+}
+function piModelsHTML(name,items,edit){
+  const order=['Vietnam','China'].concat((typeof COUNTRIES!=='undefined'?COUNTRIES:[]).filter(c=>c!=='Vietnam'&&c!=='China'&&c!=='Other'));
+  const groups={};items.forEach(p=>{const m=p.made||'Other';(groups[m]=groups[m]||[]).push(p);});
+  const keys=Object.keys(groups).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?(a==='Other'?999:500):ia)-(ib<0?(b==='Other'?999:500):ib)||a.localeCompare(b);});
+  let h='';
+  keys.forEach(m=>{groups[m].forEach(p=>{h+=piRowHTML(p,edit);});});
+  if(edit)h+=`<div onclick="openAddShoeVariant('${name.replace(/'/g,"\\'")}')" style="margin-top:8px;border:1.5px dashed #c9a84c;border-radius:10px;text-align:center;padding:0.45rem;color:#c9a84c;font-size:0.8rem;font-weight:800;cursor:pointer;">+ Add colour</div>`;
+  return h;
+}
+function piBannerHTML(){
+  const all=(getProds().shoes||[]);const br=[...new Set(all.map(p=>p.brand))].length;
+  const tot=all.reduce((s,p)=>s+piPairs(p),0);
+  return `<div style="border-radius:12px;background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff;padding:9px 11px;display:flex;justify-content:space-between;font-weight:800;font-size:12px;margin-bottom:8px;"><div>👟 Total shoes<small style="display:block;font-weight:600;font-size:9px;opacity:.9;">${br} brands · ${tot} pieces</small></div><div>${tot} pairs</div></div>`;
+}
 function renderShoeModelsForBrand(edit){
   const prods=(getProds().shoes||[]).filter(p=>p.brand===curBrand);
   const names=[...new Set(prods.map(p=>p.name))];
   let html=edit?`<button class="btn btn-gold btn-full" style="margin-bottom:0.7rem;" onclick="openAddNewShoeModel()">+ Add New Model</button><button class="btn btn-full" style="margin-bottom:0.7rem;background:linear-gradient(135deg,#5a4fcf,#8b5cf6);color:#fff;" onclick="csOpenPage()">🎨 Set colors · ${(getProds().shoes||[]).filter(function(x){return !(x.colors&&x.colors[0]&&x.colors[0].name);}).length} left</button>`:'';
-  if(!isPersonalInventory&&names.length)html+=nrMadeSeg(prods);
+  if(names.length)html+=nrMadeSeg(prods);
   if(!names.length)html+='<div class="empty-state"><div>👟</div><p>No models yet</p></div>';
   names.forEach((name,idx)=>{
     function availCount(p){return ALL_SIZES.filter(sz=>p.sizes&&p.sizes.includes(sz)&&(p.stock[sz]||0)>0).length;}
     let items=prods.filter(p=>p.name===name).sort((a,b)=>availCount(b)-availCount(a));
-    if(!isPersonalInventory&&nrMadeF!=='all')items=items.filter(p=>(p.made||'Other')===nrMadeF);
-    if(!isPersonalInventory&&!items.length)return;
+    if(nrMadeF!=='all')items=items.filter(p=>(p.made||'Other')===nrMadeF);
+    if(!items.length)return;
     const isOpen=curShoeModelOpen[name]!==false;
     const mc=NR_MC[idx%NR_MC.length];
-    if(!isPersonalInventory){
+    if(true){
       html+=`${idx>0?'<div style="height:6px;background:'+mc+';border-radius:4px;margin:0.9rem 0;"></div>':''}<div style="margin-bottom:0.9rem;">
       <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;">
         <div onclick="toggleShoeModel('${name.replace(/'/g,"\\'")}')" style="background:${mc};color:#fff;font-weight:800;font-size:0.85rem;padding:0.38rem 0.8rem;border-radius:8px;display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;">${isOpen?'▾':'▸'} ${curBrand} ${name}</div>
@@ -1900,18 +2040,18 @@ function renderShoeModelsForBrand(edit){
       ${isOpen?nrShoeRowsHTML(name,items,edit):''}</div>`;
       return;
     }
-    html+=`${idx>0?'<div style="height:6px;background:linear-gradient(90deg,#1e6cb5,#c9a84c);border-radius:4px;margin:0.9rem 0;"></div>':''}
-    <div style="margin-bottom:0.9rem;">
-      <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;">
-        <div onclick="toggleShoeModel('${name.replace(/'/g,"\\'")}')" style="background:#1e6cb5;color:#fff;font-weight:700;font-size:0.78rem;padding:0.35rem 0.75rem;border-radius:8px;display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;">${isOpen?'▾':'▸'} ${curBrand} ${name}</div>
-        ${edit?`<button class="icon-btn" style="padding:0.25rem 0.4rem;" onclick="editShoeModelName('${name.replace(/'/g,"\\'")}')">✏️</button><button class="icon-btn icon-btn-red" style="padding:0.25rem 0.4rem;" onclick="deleteShoeModel('${name.replace(/'/g,"\\'")}')">🗑</button>`:''}
+    const bp=items.reduce((t,p)=>t+piPairs(p),0);
+    const q=name.replace(/'/g,"\\'");
+    html+=`<div style="background:#fff;border-radius:11px;padding:7px 9px;margin-bottom:6px;box-shadow:0 1px 6px rgba(0,0,0,0.05);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div onclick="toggleShoeModel('${q}')" style="flex:1;font-weight:800;font-size:12px;cursor:pointer;">${isOpen?'▾':'▸'} ${curBrand} ${name}</div>
+        <span style="font-size:10px;font-weight:700;color:#6b7090;">${bp} pairs</span>
+        ${edit?`<button class="icon-btn" style="padding:0.2rem 0.35rem;" onclick="editShoeModelName('${q}')">✏️</button><button class="icon-btn icon-btn-red" style="padding:0.2rem 0.35rem;" onclick="deleteShoeModel('${q}')">🗑</button>`:''}
       </div>
-      ${isOpen?`<div class="cards-grid" style="grid-template-columns:repeat(3,1fr);gap:0.45rem;">
-        ${shoeGroupedCardsHTML(items)}
-        ${edit?`<div onclick="openAddShoeVariant('${name.replace(/'/g,"\\'")}')" style="background:#fff;border-radius:10px;border:1.5px dashed #d8d4c8;display:flex;align-items:center;justify-content:center;min-height:150px;color:#c9a84c;font-size:1.4rem;cursor:pointer;">+</div>`:''}
-      </div>`:''}
+      ${isOpen?piModelsHTML(name,items,edit):''}
     </div>`;
   });
+  document.getElementById('shoes-models-list').classList.toggle('pi-compact',!!isPersonalInventory);
   document.getElementById('shoes-models-list').innerHTML=html;
 }
 
@@ -1920,7 +2060,7 @@ const NR_MC=['#E8492E','#6A3FD8','#0B8F7A','#D2357A','#1F5FE0','#D88E00'];
 let nrMadeF='all',nrShowAll={};
 function nrMadeSeg(prods){
   const c=k=>k==='all'?prods.length:prods.filter(p=>(p.made||'Other')===k).length;
-  const b=(k,l)=>`<span onclick="nrMadeF='${k}';renderShoeModelsForBrand(canEdit())" style="padding:0.38rem 0.85rem;border-radius:9px;font-size:0.78rem;font-weight:800;cursor:pointer;${nrMadeF===k?'background:#171A1F;color:#fff;':'color:#171A1F;'}">${l}</span>`;
+  const b=(k,l)=>`<span onclick="nrMadeF='${k}';renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit())" style="padding:0.38rem 0.85rem;border-radius:9px;font-size:0.78rem;font-weight:800;cursor:pointer;${nrMadeF===k?'background:#171A1F;color:#fff;':'color:#171A1F;'}">${l}</span>`;
   return `<div style="display:inline-flex;gap:3px;background:#fff;border:1.5px solid #E4E1DA;border-radius:12px;padding:3px;margin-bottom:0.7rem;">${b('all','All')}${b('Vietnam','Vietnam')}${b('China','China')}</div>`;
 }
 function nrPrice(p){return (p.reg||p.last)?`${p.reg||'—'} QR → ${p.last||'—'} QR`:'';}
@@ -1957,7 +2097,7 @@ function nrShoeRowsHTML(name,items,edit){
     h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;background:${bg};color:#fff;border-radius:9px;padding:0.4rem 0.7rem;margin:${i?'0.8rem':'0.5rem'} 0 0.3rem;font-weight:800;font-size:0.78rem;letter-spacing:0.04em;"><span>${flag} MADE IN ${m==='Other'?'OTHER':m.toUpperCase()}</span></div>`;
     const key=name+'|'+m,lim=99999,show=L;
     show.forEach(p=>{h+=nrRowHTML(p,edit,gp);});
-    if(L.length>lim)h+=`<div onclick="nrShowAll['${key.replace(/'/g,"\\'")}']=${nrShowAll[key]?'false':'true'};renderShoeModelsForBrand(canEdit())" style="border-top:1px solid #E4E1DA;padding:0.6rem 0;text-align:center;font-weight:800;font-size:0.78rem;color:#6A3FD8;cursor:pointer;">${nrShowAll[key]?'Show less ▴':'+ '+(L.length-lim)+' more ▾'}</div>`;
+    if(L.length>lim)h+=`<div onclick="nrShowAll['${key.replace(/'/g,"\\'")}']=${nrShowAll[key]?'false':'true'};renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit())" style="border-top:1px solid #E4E1DA;padding:0.6rem 0;text-align:center;font-weight:800;font-size:0.78rem;color:#6A3FD8;cursor:pointer;">${nrShowAll[key]?'Show less ▴':'+ '+(L.length-lim)+' more ▾'}</div>`;
   });
   if(edit)h+=`<div onclick="openAddShoeVariant('${name.replace(/'/g,"\\'")}')" style="margin-top:0.5rem;border:1.5px dashed #d8d4c8;border-radius:10px;text-align:center;padding:0.6rem;color:#c9a84c;font-size:1.1rem;font-weight:800;cursor:pointer;">+ Add colour</div>`;
   return h+'</div>';
@@ -1976,7 +2116,7 @@ function deleteShoeModel(name){
   if(isPersonalInventory)D.personalInventory.shoes=filtered;else D.products.shoes=filtered;
   save();renderBrandsPage();showNotif('Model deleted!');
 }
-function toggleShoeModel(name){curShoeModelOpen[name]=curShoeModelOpen[name]===false?true:false;renderShoeModelsForBrand(canEdit());}
+function toggleShoeModel(name){curShoeModelOpen[name]=curShoeModelOpen[name]===false?true:false;renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit());}
 function shoeGroupedCardsHTML(items){
   const order=['Vietnam','China'].concat(COUNTRIES.filter(c=>c!=='Vietnam'&&c!=='China'&&c!=='Other'));
   const groups={};
@@ -2033,8 +2173,8 @@ function openInvColor(id){
   const img=(p.design&&p.design[0])||(p.raw&&p.raw[0])||'';
   document.getElementById('quickModalBody').innerHTML=`${img?`<img src="${img}" style="width:100%;height:170px;object-fit:contain;border-radius:12px;background:#f2f0ea;margin-bottom:0.7rem;">`:''}
     <div class="ip-hint" style="margin-bottom:0.5rem;">Tap the color of this shoe. It will show by this name in the order form.</div>
-    <div class="ip-chips">${P.colors.map(v=>`<button type="button" class="ip-chip ${v===c?'on':''}" onclick="invSetColor('${id}',this.dataset.v);save();closeModal('quickModal');try{renderShoeModelsForBrand(canEdit());}catch(e){}showNotif('🎨 Color saved: '+this.dataset.v)" data-v="${ipEsc(v)}"><span class="ip-dot" style="background:${ipColorBg(v)}"></span>${ipEsc(v)}</button>`).join('')}</div>
-    ${c?`<button type="button" class="btn btn-full" style="margin-top:0.8rem;background:#fff1ef;color:#d6453d;border:1.5px solid #f3c4bf;" onclick="invSetColor('${id}','');save();closeModal('quickModal');try{renderShoeModelsForBrand(canEdit());}catch(e){}">Remove color name</button>`:''}
+    <div class="ip-chips">${P.colors.map(v=>`<button type="button" class="ip-chip ${v===c?'on':''}" onclick="invSetColor('${id}',this.dataset.v);save();closeModal('quickModal');try{renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit());}catch(e){}showNotif('🎨 Color saved: '+this.dataset.v)" data-v="${ipEsc(v)}"><span class="ip-dot" style="background:${ipColorBg(v)}"></span>${ipEsc(v)}</button>`).join('')}</div>
+    ${c?`<button type="button" class="btn btn-full" style="margin-top:0.8rem;background:#fff1ef;color:#d6453d;border:1.5px solid #f3c4bf;" onclick="invSetColor('${id}','');save();closeModal('quickModal');try{renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit());}catch(e){}">Remove color name</button>`:''}
     <div class="ip-hint" style="margin-top:0.6rem;">New color? Add it from the order form's Color ✏️ Edit, then pick it here.</div>`;
   openModal('quickModal');
 }
@@ -2096,13 +2236,13 @@ function renderCountryPage(){
   });
   html+='</div>';document.getElementById('country-folders').innerHTML=html;
 }
-function selCountry(c){curCountry=c;document.getElementById('title-range').textContent=COUNTRY_FLAGS[c]+' '+curBrand+' '+c;goTo('shoes-range');}
+function selCountry(c){curCountry=c;document.getElementById('title-range').textContent=COUNTRY_FLAGS[c]+' '+curBrand+' '+c;selRange('36-46');}
 
 // SIZE RANGE
 function renderRangePage(){
   let html='<div class="folder-grid">';
   SIZE_RANGES.forEach(r=>{
-    const rangeProds=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===r.id);
+    const rangeProds=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===r.id);
     const cnt=rangeProds.length;
     const totalStock=rangeProds.reduce((s,p)=>s+Object.values(p.stock||{}).reduce((a,b)=>a+(b||0),0),0);
     html+=`<div class="folder-card ${r.cls}" onclick="selRange('${r.id}')">
@@ -2119,7 +2259,7 @@ function selRange(r){curRange=r;const rObj=SIZE_RANGES.find(x=>x.id===r);documen
 // SHOE NAMES
 function renderNamesPage(){
   const edit=canEdit();
-  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange);
+  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange);
   const names=[...new Set(prods.map(p=>p.name))];
   let html=edit?`<button class="btn btn-gold btn-full" onclick="openAddShoeName()">+ Add Model</button>`:'';
   html+='<div class="manage-list">';
@@ -2137,7 +2277,7 @@ function renderNamesPage(){
   html+='</div>';document.getElementById('names-manage').innerHTML=html;
 }
 function openAddShoeName(){
-  qSelSizes=[];const rObj=SIZE_RANGES.find(x=>x.id===curRange);const rangeSizes=rObj?rObj.sizes:['36','37','38','39','40','41'];
+  qSelSizes=[];const rObj=SIZE_RANGES.find(x=>x.id===curRange);const rangeSizes=ALL_SIZES;
   document.getElementById('quickModalTitle').textContent='Add Shoe Model';
   document.getElementById('quickModalBody').innerHTML=`
     <div class="form-group"><label class="form-label">Shoe Name</label><input class="form-input" id="q-name" placeholder="e.g. Air Force 1"/></div>
@@ -2162,7 +2302,7 @@ function saveNewShoe(){
 function deleteShoeName(n){
   if(!confirm('Delete "'+n+'"?'))return;
   const prods=getProds();
-  prods.shoes=prods.shoes.filter(p=>!(p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===n));
+  prods.shoes=prods.shoes.filter(p=>!(p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===n));
   save();renderNamesPage();showNotif('Deleted!');
 }
 function editShoeName(oldName){
@@ -2170,7 +2310,7 @@ function editShoeName(oldName){
   if(!newName||newName.trim()===''||newName.trim()===oldName)return;
   const n=newName.trim();
   getProds().shoes.forEach(p=>{
-    if(p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===oldName)p.name=n;
+    if(p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===oldName)p.name=n;
   });
   save();renderNamesPage();showNotif('Renamed!');
 }
@@ -2182,7 +2322,7 @@ function refreshShoesView(){
   renderShoeModelsForBrand(edit);
 }
 function renderShoeCards(){
-  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===curName);
+  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===curName);
   const edit=canEdit();
   let html=edit?`<div style="grid-column:1/-1;margin-bottom:0.5rem;"><button class="btn btn-gold btn-full" onclick="openAddProduct('shoes')">+ Add Product</button></div>`:'';
   if(!prods.length)html+='<div class="empty-state"><div>📦</div><p>No products</p></div>';
@@ -2190,8 +2330,8 @@ function renderShoeCards(){
   document.getElementById('shoes-cards').innerHTML=html;
 }
 function productCardHTML(cat,p){
-  const rObj=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));
-  const allSizes=rObj?rObj.sizes:['36','37','38','39','40','41'];
+  const rObj=SIZE_RANGES.find(x=>x.id==='36-46');
+  const allSizes=cat==='clothes'?CLOTH_SIZES:szWithExtra(p,(rObj?rObj.sizes:['36','37','38','39','40','41','42','43','44','45','46']));
   const sizesHtml=`<div class="sizes-row">${allSizes.map(sz=>`<span class="size-chip ${(p.sizes&&p.sizes.includes(sz)&&(p.stock[sz]||0)>0)?'size-avail':'size-unavail'}">${sz}</span>`).join('')}</div>`;
   const firstImg=p.raw&&p.raw.length?p.raw[0]:null;
   const cardImgHtml=firstImg?`<img src="${firstImg}" style="width:100%;height:100%;object-fit:cover;"/>`:`<span style="font-size:3.5rem">👟</span>`;
@@ -2711,7 +2851,7 @@ function openAddCaseModel(){
 function saveNewCaseModel(){
   const name=document.getElementById('q-casemodel').value.trim();if(!name)return;
   const cost=role==='owner'?(parseFloat(document.getElementById('q-casecost').value)||0):0;
-  getProds().accessories.push({id:'p'+Date.now(),brand:curCaseBrand,name,type:'case',caseSeries:CASE_SERIES_MAP[curCaseBrand]?curCaseSeries:null,made:'',sizeRange:'36-41',branch:document.getElementById('q-casebranch').value,reg:parseFloat(document.getElementById('q-casereg').value)||0,last:parseFloat(document.getElementById('q-caselast').value)||0,cost,colors:[],sizes:[],stock:{},raw:[],design:[],video:[],caseDesigns:[],sold:0,soldToday:0,lastDate:''});
+  getProds().accessories.push({id:'p'+Date.now(),brand:curCaseBrand,name,type:'case',caseSeries:CASE_SERIES_MAP[curCaseBrand]?curCaseSeries:null,made:'',sizeRange:'36-46',branch:document.getElementById('q-casebranch').value,reg:parseFloat(document.getElementById('q-casereg').value)||0,last:parseFloat(document.getElementById('q-caselast').value)||0,cost,colors:[],sizes:[],stock:{},raw:[],design:[],video:[],caseDesigns:[],sold:0,soldToday:0,lastDate:''});
   save();closeModal('quickModal');refreshCaseView();showNotif('Model added!');
 }
 function deleteCaseModel(n){
@@ -2864,10 +3004,64 @@ function deleteCaseDesignEntry(entryId){
   const p=(getProds().accessories||[]).find(x=>x.id===curCaseGalleryId);
   if(p){p.caseDesigns=(p.caseDesigns||[]).filter(d=>d.id!==entryId);save();renderCaseGalleryPage();showNotif('Deleted!');}
 }
+
+/* ===== portal-90: Clothes brand bar (like Shoes) ===== */
+let curClothBrand='All';
+let curClothModelOpen={},clPrefName='';
+function clKeySplit(k){const i=k.indexOf('|');return [k.slice(0,i),k.slice(i+1)];}
+function clToggleModel(k){curClothModelOpen[k]=curClothModelOpen[k]===false;renderCards('clothes');}
+function clAddColour(k){const a=clKeySplit(k);curClothBrand=a[0]||curClothBrand;clPrefName=a[1];openAddProduct('clothes');}
+function clAddModel(){clPrefName='';openAddProduct('clothes');}
+function clEditModel(k){
+  const a=clKeySplit(k);const n=(prompt('Edit model name:',a[1])||'').trim();if(!n||n===a[1])return;
+  ((D.products||{}).clothes||[]).forEach(p=>{if((p.brand||'')===a[0]&&(p.name||'')===a[1])p.name=n;});
+  save();renderCards('clothes');showNotif('Model renamed!');
+}
+function clDelModel(k){
+  const a=clKeySplit(k);const cnt=((D.products||{}).clothes||[]).filter(p=>(p.brand||'')===a[0]&&(p.name||'')===a[1]).length;
+  if(!confirm('Delete "'+(a[0]+' '+a[1]).trim()+'" and its '+cnt+' colour(s)?'))return;
+  D.products.clothes=(D.products.clothes||[]).filter(p=>!((p.brand||'')===a[0]&&(p.name||'')===a[1]));
+  save();renderCards('clothes');showNotif('Deleted!');
+}
+
+function clBrandList(){
+  const l=(D.clothBrands||[]).slice();
+  ((D.products||{}).clothes||[]).forEach(p=>{const b=(p.brand||'').trim();if(b&&!l.some(x=>x.toLowerCase()===b.toLowerCase()))l.push(b);});
+  return l;
+}
+function clSelBrand(b){curClothBrand=b;renderCards('clothes');}
+function clAddBrand(){
+  const n=(prompt('New brand name (e.g. North Face):','')||'').trim();if(!n)return;
+  const l=clBrandList();const ex=l.find(x=>x.toLowerCase()===n.toLowerCase());
+  if(!ex){D.clothBrands=(D.clothBrands||[]);D.clothBrands.push(n);save();}
+  curClothBrand=ex||n;renderCards('clothes');showNotif(ex?'Brand already exists':'Brand added!');
+}
+function clEditBrand(){
+  const o=curClothBrand;const n=(prompt('Edit brand name:',o)||'').trim();if(!n||n===o)return;
+  D.clothBrands=(D.clothBrands||[]);const i=D.clothBrands.indexOf(o);if(i>=0)D.clothBrands[i]=n;else D.clothBrands.push(n);
+  ((D.products||{}).clothes||[]).forEach(p=>{if(p.brand===o)p.brand=n;});
+  curClothBrand=n;save();renderCards('clothes');showNotif('Brand renamed!');
+}
+function clDelBrand(){
+  const o=curClothBrand;const cnt=((D.products||{}).clothes||[]).filter(p=>p.brand===o).length;
+  if(!confirm('Delete brand "'+o+'"'+(cnt?(' and its '+cnt+' clothes item(s)'):'')+'?'))return;
+  D.clothBrands=(D.clothBrands||[]).filter(x=>x!==o);
+  D.products.clothes=(D.products.clothes||[]).filter(p=>p.brand!==o);
+  curClothBrand='All';save();renderCards('clothes');showNotif('Deleted!');
+}
 function renderCards(cat,targetId){
   const edit=canEdit();
-  let html=edit?`<div style="grid-column:1/-1;margin-bottom:0.5rem;"><button class="btn btn-gold btn-full" onclick="openAddProduct('${cat}')">+ Add</button></div>`:'';
+  let html=edit?`<div style="grid-column:1/-1;margin-bottom:0.5rem;"><button class="btn btn-gold btn-full" onclick="${cat==='clothes'?'clAddModel()':"openAddProduct('"+cat+"')"}">${cat==='clothes'?'+ Model':'+ Add'}</button></div>`:'';
   let prods=getProds()[cat]||[];
+  if(cat==='clothes'){
+    const bl=clBrandList();if(curClothBrand!=='All'&&!bl.includes(curClothBrand))curClothBrand='All';
+    html=`<div style="grid-column:1/-1;display:flex;gap:.3rem;align-items:center;overflow-x:auto;padding-bottom:.4rem;">`
+      +(edit?`<div onclick="clAddBrand()" style="flex:0 0 auto;padding:.35rem .7rem;border-radius:16px;border:1.5px dashed #c9a84c;color:#c9a84c;font-size:.72rem;font-weight:700;">+ Brand</div>`:'')
+      +['All'].concat(bl).map(b=>`<div onclick="clSelBrand('${b.replace(/'/g,"\\'")}')" style="flex:0 0 auto;padding:.35rem .85rem;border-radius:16px;font-size:.75rem;font-weight:700;cursor:pointer;${b===curClothBrand?'background:#1a1a2e;color:#c9a84c;':'background:#fff;border:1px solid #e4e0d5;color:#555;'}">${b}</div>`).join('')
+      +(edit&&curClothBrand!=='All'?`<button class="icon-btn" onclick="clEditBrand()">✏️</button><button class="icon-btn icon-btn-red" onclick="clDelBrand()">🗑</button>`:'')
+      +`</div>`+html;
+    if(curClothBrand!=='All')prods=prods.filter(p=>(p.brand||'')===curClothBrand);
+  }
   if(cat==='accessories'&&curAccType){
     prods=prods.filter(p=>(p.type||'other')===curAccType);
     if(curAccType==='case'){
@@ -2876,6 +3070,22 @@ function renderCards(cat,targetId){
     }
   }
   if(!prods.length)html+='<div class="empty-state"><div>📦</div><p>No products</p></div>';
+  else if(cat==='clothes'){
+    const MC=['#E8492E','#6A3FD8','#0B8F7A','#D2357A','#1F5FE0','#D88E00'];
+    const keys=[];const grp={};
+    prods.forEach(p=>{const k=(p.brand||'')+'|'+(p.name||'');if(!grp[k]){grp[k]=[];keys.push(k);}grp[k].push(p);});
+    keys.forEach((k,idx)=>{
+      const it=grp[k],b=it[0].brand||'',nm=it[0].name||'',mc=MC[idx%MC.length],isOpen=curClothModelOpen[k]!==false;
+      const ek=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      html+=`<div style="grid-column:1/-1;">${idx>0?'<div style="height:6px;background:'+mc+';border-radius:4px;margin:.9rem 0;"></div>':''}
+        <div style="display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;">
+          <div onclick="clToggleModel('${ek}')" style="background:${mc};color:#fff;font-weight:800;font-size:.85rem;padding:.38rem .8rem;border-radius:8px;display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;">${isOpen?'▾':'▸'} ${(b+' '+nm).trim()}</div>
+          ${edit?`<button class="icon-btn" style="padding:.25rem .4rem;" onclick="clEditModel('${ek}')">✏️</button><button class="icon-btn icon-btn-red" style="padding:.25rem .4rem;" onclick="clDelModel('${ek}')">🗑</button>`:''}
+        </div></div>`;
+      if(isOpen){it.forEach(p=>{html+=productCardHTML(cat,p);});
+        if(edit)html+=`<div style="grid-column:1/-1;"><div onclick="clAddColour('${ek}')" style="border:1.5px dashed #c9a84c;border-radius:10px;text-align:center;padding:.45rem;color:#c9a84c;font-size:.8rem;font-weight:800;cursor:pointer;">+ Add colour</div></div>`;}
+    });
+  }
   else prods.forEach(p=>{html+=productCardHTML(cat,p);});
   const targetEl=document.getElementById(targetId||(cat+'-cards'))||document.getElementById('generic-cat-cards');
   if(targetEl)targetEl.innerHTML=html;
@@ -2885,19 +3095,19 @@ function openAddProduct(cat){
   addPcat=cat;qSelSizes2=[];
   document.getElementById('quickModalTitle').textContent='Add Product';
   document.getElementById('quickModalBody').innerHTML=`
-    <div class="form-row"><div class="form-group"><label class="form-label">Brand</label><input class="form-input" id="q-brand2" value="${cat==='shoes'?curBrand:(cat==='accessories'&&curAccType==='case'?curCaseBrand:'')}" placeholder="Nike"/></div>
-    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="q-name2" value="${cat==='shoes'?curName:(cat==='accessories'&&curAccType==='case'?curCaseModel:'')}" placeholder="Model"/></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Brand</label><input class="form-input" id="q-brand2" value="${cat==='shoes'?curBrand:(cat==='clothes'&&curClothBrand!=='All'?curClothBrand:(cat==='accessories'&&curAccType==='case'?curCaseBrand:''))}" placeholder="Nike"/></div>
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="q-name2" value="${cat==='shoes'?curName:(cat==='clothes'?clPrefName:(cat==='accessories'&&curAccType==='case'?curCaseModel:''))}" placeholder="Model"/></div></div>
     ${cat==='accessories'?`<div class="form-group"><label class="form-label">Type</label><select class="form-select" id="q-acctype2">${ACC_TYPES.map(t=>`<option value="${t.id}" ${t.id===curAccType?'selected':''}>${t.label}</option>`).join('')}</select></div>`:''}
     <div class="form-row"><div class="form-group"><label class="form-label">Made In</label><select class="form-select" id="q-made2">${COUNTRIES.map(c=>`<option ${c===curCountry?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="form-group"><label class="form-label">Branch</label><select class="form-select" id="q-branch2">${D.branches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select></div></div>
     <div class="form-row"><div class="form-group"><label class="form-label">Regular (QR)</label><input class="form-input" id="q-reg2" type="number" placeholder="250"/></div>
     <div class="form-group"><label class="form-label">Last (QR)</label><input class="form-input" id="q-last2" type="number" placeholder="200"/></div></div>
     ${role==='owner'?`<div class="form-group"><label class="form-label">Cost (QR)</label><input class="form-input" id="q-cost2" type="number" placeholder="150"/></div>`:''}
-    <div class="form-group"><label class="form-label">Sizes</label><div class="sizes-manager" id="q-sizes-manager2">${ALL_SIZES.map(s=>`<button class="size-toggle" onclick="togQSz2('${s}',this)">${s}</button>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Sizes</label><div class="sizes-manager" id="q-sizes-manager2">${szListFor(cat).map(s=>`<button class="size-toggle" onclick="togQSz2('${s}',this)">${s}</button>`).join('')}</div></div>
     <button class="btn btn-gold btn-full" onclick="saveAddProduct()">Add</button>`;
   openModal('quickModal');
 }
-function togQSz2(sz,btn){if(qSelSizes2.includes(sz)){qSelSizes2=qSelSizes2.filter(s=>s!==sz);btn.classList.remove('selected');}else{qSelSizes2.push(sz);btn.classList.add('selected');}}
+function togQSz2(sz,btn){if(qSelSizes2.includes(sz)){qSelSizes2=qSelSizes2.filter(s=>s!==sz);btn.classList.remove('selected');}else{qSelSizes2.push(sz);qSelSizes2.sort(szSort);btn.classList.add('selected');}}
 function saveAddProduct(){
   try{
     const brand=document.getElementById('q-brand2').value.trim();const name=document.getElementById('q-name2').value.trim();
@@ -2921,7 +3131,7 @@ function saveAddProduct(){
 
 const BR_ADD={},BR_OPEN={};
 function brParties(){const l=(D&&D.partyNames&&D.partyNames.length?D.partyNames:['DREAM WORLD','NYC','ASEEL','AROSWSS','LOUXOR','MODINA FASHION','YEA BILAS','ATM','GIFT PLACE','DAY TO DAY','SILK HOUSE','MY G','GATLANTIC','HOME SPORTS']);return l.filter(n=>n&&n!=='OUR SHOP');}
-function brSizesOf(p){const r=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));return r?r.sizes:['36','37','38','39','40','41'];}
+function brSizesOf(p){if((p.sizes||[]).some(s=>CLOTH_SIZES.includes(s)))return CLOTH_SIZES;const r=SIZE_RANGES.find(x=>x.id==='36-46');return szWithExtra(p,r?r.sizes:['36','37','38','39','40','41','42','43','44','45','46']);}
 function brHTML(cat,id){
   const p=(getProds()[cat]||[]).find(x=>x.id===id);if(!p)return '';
   const B=p.branches||{};const parties=brParties();const all=brSizesOf(p);
@@ -2979,8 +3189,8 @@ function openDetail(cat,id){
     <div style="color:#e07070;font-weight:600">Last: QR ${p.last}</div>
     <div style="opacity:0.6">${COUNTRY_FLAGS[p.made]||'🌍'} ${p.made||'—'}</div>
   </div>`;
-  const rObj=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));
-  const allSizes=rObj?rObj.sizes:['36','37','38','39','40','41'];
+  const rObj=SIZE_RANGES.find(x=>x.id==='36-46');
+  const allSizes=cat==='clothes'?CLOTH_SIZES:szWithExtra(p,(rObj?rObj.sizes:['36','37','38','39','40','41','42','43','44','45','46']));
   html+=`<div class="section-divider">📏 Sizes</div><div class="sizes-row">${allSizes.map(sz=>`<span class="size-chip ${(p.sizes&&p.sizes.includes(sz)&&(p.stock[sz]||0)>0)?'size-avail':'size-unavail'}">${sz}${role==='owner'?` (${p.stock[sz]||0})`:''}</span>`).join('')}</div>`;
   if(!isPersonalInventory&&canEdit())html+=`<div class="section-divider">🏪 Shops (party) that have it</div><div id="br-sec-${id}">${brHTML(cat,id)}</div>`;
   if(edit&&p.sizes&&p.sizes.length){
@@ -3340,13 +3550,13 @@ function openEditModal(cat,id){
       </div>
     </div>
     <div class="form-group"><label class="form-label">Sizes</label><div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">
-      ${ALL_SIZES.map(s=>`<button type="button" id="esz-${s}" onclick="togEditSize('${s}')" style="padding:0.35rem 0.75rem;border-radius:6px;font-size:0.8rem;cursor:pointer;${editSelSizes.includes(s)?'background:#c9a84c;color:#000;border:2px solid #c9a84c;font-weight:700;':'background:#f0f4ff;color:#888;border:2px solid #e0e8f0;'}">${s}</button>`).join('')}
+      ${szListFor(cat).map(s=>`<button type="button" id="esz-${s}" onclick="togEditSize('${s}')" style="padding:0.35rem 0.75rem;border-radius:6px;font-size:0.8rem;cursor:pointer;${editSelSizes.includes(s)?'background:#c9a84c;color:#000;border:2px solid #c9a84c;font-weight:700;':'background:#f0f4ff;color:#888;border:2px solid #e0e8f0;'}">${s}</button>`).join('')}
     </div></div>`;
   openModal('editModal');
 }
 function togEditSize(sz){
   if(editSelSizes.includes(sz)){editSelSizes=editSelSizes.filter(s=>s!==sz);document.getElementById('esz-'+sz).style.cssText='padding:0.35rem 0.75rem;border-radius:6px;font-size:0.8rem;cursor:pointer;background:#f0f4ff;color:#888;border:2px solid #e0e8f0;';}
-  else{editSelSizes.push(sz);editSelSizes.sort((a,b)=>Number(a)-Number(b));document.getElementById('esz-'+sz).style.cssText='padding:0.35rem 0.75rem;border-radius:6px;font-size:0.8rem;cursor:pointer;background:#c9a84c;color:#000;border:2px solid #c9a84c;font-weight:700;';}
+  else{editSelSizes.push(sz);editSelSizes.sort(szSort);document.getElementById('esz-'+sz).style.cssText='padding:0.35rem 0.75rem;border-radius:6px;font-size:0.8rem;cursor:pointer;background:#c9a84c;color:#000;border:2px solid #c9a84c;font-weight:700;';}
 }
 function previewEditColor(name){
   // No auto-detect — user picks color manually
@@ -3596,7 +3806,8 @@ function renderPersonalInventoryPage(){
     {id:'clothes',icon:'👕',name:'Clothes',sub:(pi.clothes||[]).length+' items',stock:clothesStock},
     {id:'accessories',icon:'📱',name:'Accessories',sub:(pi.accessories||[]).length+' items',stock:accStock},
   ];
-  let html='<div class="folder-grid">';
+  let html=nrShareCard();
+  html+='<div class="folder-grid">';
   folders.forEach(f=>{
     html+=`<div class="folder-card" onclick="goToPersonal('${f.id}')">
       <div class="folder-icon">${f.icon}</div>
@@ -3846,6 +4057,7 @@ function openAddDeliveryOrder(){
       <div id="amt-online-wrap" style="display:none;"><input class="form-input" id="do-amount-online" type="number" placeholder="Online amount (QR)" oninput="calcOrderTotal()"/></div>
       <input type="hidden" id="do-amount" value="0"/>
     </div>
+    <div class="form-group"><label class="form-label">🆕 For the copy · Cost price (QR)</label><input class="form-input" id="do-copycost" type="number" placeholder="optional · used for Daily Update profit"/></div>
     <div class="form-group" id="party-group">
       <label class="form-label" id="party-group-label">Party Payment</label>
       <div id="ip-party-sum"></div>
@@ -4135,12 +4347,12 @@ function onOurShopBrand(sel){
     if(!made)return;
     const ranges=(pi.shoes||[]).some(p=>p.brand===brand&&(p.made||'Other')===made)?['36-46']:[];
     rangeEl.innerHTML=`<option value="">Select Size Range...</option>${ranges.map(r=>`<option>${r}</option>`).join('')}`;
-    rangeEl.style.display='block';
+    rangeEl.style.display='none';setTimeout(function(){rangeEl.value='36-46';if(rangeEl.onchange)rangeEl.onchange();},0);
     rangeEl.onchange=function(){
       const range=this.value;
       [modelEl,sizeEl,colorEl].forEach(e=>{e.style.display='none';});
       if(!range)return;
-      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)).map(p=>p.name))];
+      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)).map(p=>p.name))];
       modelEl.innerHTML=`<option value="">Select Model...</option>${models.map(m=>`<option>${m}</option>`).join('')}`;
       modelEl.style.display='block';
       modelEl.onchange=function(){
@@ -4148,12 +4360,12 @@ function onOurShopBrand(sel){
         [sizeEl,colorEl].forEach(e=>{e.style.display='none';});
         if(!model)return;
         // Get ALL products with same brand/made/range/model (different colors)
-        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model);
+        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model);
         if(!prods.length)return;
         // Collect all available sizes across all color variants
         const allSizes={};
         prods.forEach(prod=>{
-          (prod.sizes||[]).forEach(sz=>{
+          szUnion(prod).forEach(sz=>{
             if((prod.stock[sz]||0)>0){
               if(!allSizes[sz])allSizes[sz]=0;
               allSizes[sz]+=(prod.stock[sz]||0);
@@ -4278,21 +4490,21 @@ function buildOurShopItem(parentDiv,container,idx,total){
       if(!made)return;
       var ranges=shoes.some(function(p){return p.brand===brand&&(p.made||'Other')===made;})?['36-46']:[];
       rangeSel.innerHTML='<option value="">Select Size Range...</option>'+ranges.map(function(r){return '<option>'+r+'</option>';}).join('');
-      rangeSel.style.display='block';
+      rangeSel.style.display='none';setTimeout(function(){rangeSel.value='36-46';if(rangeSel.onchange)rangeSel.onchange();},0);
       rangeSel.onchange=function(){
         var range=this.value;
         [modelSel,sizeSel,colorSel].forEach(function(e){e.style.display='none';});
         if(!range)return;
-        var models=[...new Set(shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range);}).map(function(p){return p.name;}))];
+        var models=[...new Set(shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range);}).map(function(p){return p.name;}))];
         modelSel.innerHTML='<option value="">Select Model...</option>'+models.map(function(m){return '<option>'+m+'</option>';}).join('');
         modelSel.style.display='block';
         modelSel.onchange=function(){
           var model=this.value;
           [sizeSel,colorSel].forEach(function(e){e.style.display='none';});
           if(!model)return;
-          var prods=shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model;});
+          var prods=shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model;});
           var allSizes={};
-          prods.forEach(function(prod){(prod.sizes||[]).forEach(function(sz){if((prod.stock[sz]||0)>0){allSizes[sz]=(allSizes[sz]||0)+(prod.stock[sz]||0);}});});
+          prods.forEach(function(prod){szUnion(prod).forEach(function(sz){if((prod.stock[sz]||0)>0){allSizes[sz]=(allSizes[sz]||0)+(prod.stock[sz]||0);}});});
           var sizes=Object.keys(allSizes).sort(function(a,b){return Number(a)-Number(b);});
           sizeSel.innerHTML='<option value="">Select Size...</option>'+sizes.map(function(sz){return '<option value="'+sz+'">Size '+sz+' ('+allSizes[sz]+' in stock)</option>';}).join('');
           sizeSel.style.display='block';
@@ -4603,6 +4815,7 @@ function saveDeliveryOrder(){
     items:_ipItems,
     date:document.getElementById('do-date').value||todayStr(),
     time:nowStr(),
+    copyCost:parseFloat((document.getElementById('do-copycost')||{}).value)||0,
     status:document.getElementById('do-status').value||'done',
     amount:totalAmount,
     productAmount,
@@ -4924,13 +5137,13 @@ function onEditOsBrand(sel,orderId,preload){
     if(!made)return;
     const ranges=(pi.shoes||[]).some(p=>p.brand===brand&&(p.made||'Other')===made)?['36-46']:[];
     rangeEl.innerHTML=`<option value="">Select Size Range...</option>${ranges.map(r=>`<option ${preload&&preload.range?'selected':''}>${r}</option>`).join('')}`;
-    rangeEl.style.display='block';
+    rangeEl.style.display='none';setTimeout(function(){rangeEl.value='36-46';if(rangeEl.onchange)rangeEl.onchange();},0);
     if(preload&&preload.range)setTimeout(()=>{rangeEl.value='36-46';rangeEl.onchange();},50);
     rangeEl.onchange=function(){
       const range=this.value;
       [modelEl,sizeEl,colorEl].forEach(e=>{e.style.display='none';});
       if(!range)return;
-      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)).map(p=>p.name))];
+      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)).map(p=>p.name))];
       modelEl.innerHTML=`<option value="">Select Model...</option>${models.map(m=>`<option ${preload&&preload.model===m?'selected':''}>${m}</option>`).join('')}`;
       modelEl.style.display='block';
       if(preload&&preload.model)setTimeout(()=>{modelEl.value=preload.model;modelEl.onchange();},50);
@@ -4938,9 +5151,9 @@ function onEditOsBrand(sel,orderId,preload){
         const model=this.value;
         [sizeEl,colorEl].forEach(e=>{e.style.display='none';});
         if(!model)return;
-        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model);
+        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model);
         const allSizes={};
-        prods.forEach(prod=>{(prod.sizes||[]).forEach(sz=>{if((prod.stock[sz]||0)>0){if(!allSizes[sz])allSizes[sz]=0;allSizes[sz]+=(prod.stock[sz]||0);}});});
+        prods.forEach(prod=>{szUnion(prod).forEach(sz=>{if((prod.stock[sz]||0)>0){if(!allSizes[sz])allSizes[sz]=0;allSizes[sz]+=(prod.stock[sz]||0);}});});
         const sizes=Object.keys(allSizes).sort((a,b)=>Number(a)-Number(b));
         sizeEl.innerHTML=`<option value="">Select Size...</option>${sizes.map(sz=>`<option value="${sz}" ${preload&&preload.size===sz?'selected':''}>Size ${sz} (${allSizes[sz]} in stock)</option>`).join('')}`;
         sizeEl.style.display='block';
@@ -8974,7 +9187,8 @@ function drawOrders(){
 /* ---------- Daily ---------- */
 function drawDaily(B){
   const T=TODAY(),M=T.slice(0,7),day=dayOfD(),k=DAY.k;
-  const MM=B.filter(o=>o.date.slice(0,7)===M),mc=tally(MM);
+  const edM=o=>{const s=stOf(o);return (s==='done'||s==='cancel')?String(o.statusAt||o.date).slice(0,7):o.date.slice(0,7)};
+  const MM=B.filter(o=>edM(o)===M),mc=tally(MM);
   renderCard(MFULL[+M.slice(5,7)-1]+' '+M.slice(0,4)+' · running month'+flTxt(),mc.t,SEG3(mc));
   const pend=B.filter(isOpen),ev=o=>dueOf(o)||o.date,dd=o=>String(o.statusAt||o.date).slice(0,10);
   const L={missed:pend.filter(o=>o.date.slice(0,7)===M&&ev(o)<T),done:B.filter(o=>stOf(o)==='done'&&dd(o)===day),cancel:B.filter(o=>stOf(o)==='cancel'&&dd(o)===day),pending:pend.filter(o=>ev(o)===day)};
@@ -9518,7 +9732,7 @@ window.csOpenPage=function(){
   S.view='one';S.filter='need';S.model='';startQ();
   document.getElementById('csPage').classList.add('open');csRender();
 };
-window.csClose=function(){document.getElementById('csPage').classList.remove('open');try{renderShoeModelsForBrand(canEdit());}catch(e){}try{renderBrandsPage();}catch(e){}};
+window.csClose=function(){document.getElementById('csPage').classList.remove('open');try{renderShoeModelsForBrand(isPersonalInventory?(role==='delivery'||role==='owner'):canEdit());}catch(e){}try{renderBrandsPage();}catch(e){}};
 window.csView=function(v){S.view=v;if(v==='one'){S.filter='need';startQ();}csRender();};
 window.csBrand=function(b){S.brand=b;S.model='';S.filter='need';startQ();csRender();};
 window.csFilter=function(f){S.filter=f;csRender();};
