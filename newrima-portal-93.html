@@ -661,7 +661,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
     <div class="page" id="page-shoes"><button class="back-btn" onclick="goTo(getBackPage())">← Back</button><div class="page-header"><div class="page-title" id="title-shoes-brand">👟 Shoes</div></div><div class="folder-grid-sm" id="shoes-brand-tabs" style="grid-template-columns:none;display:flex;overflow-x:auto;gap:0.4rem;margin-bottom:0.9rem;padding-bottom:0.3rem;"></div><div id="shoes-brand-edit-row" style="display:none;gap:0.4rem;justify-content:flex-end;margin-bottom:1rem;"></div><div id="shoes-models-list"></div></div>
     <div class="page" id="page-shoes-country"><button class="back-btn" onclick="goTo('shoes')">← Back</button><div class="page-header"><div class="page-title" id="title-country">Made In</div></div><div id="country-folders"></div></div>
     <div class="page" id="page-shoes-range"><button class="back-btn" onclick="goTo('shoes-country')">← Back</button><div class="page-header"><div class="page-title" id="title-range">Size Range</div></div><div id="range-folders"></div></div>
-    <div class="page" id="page-shoes-names"><button class="back-btn" onclick="goTo('shoes-country')">← Back</button><div class="page-header"><div class="page-title" id="title-names">Models</div></div><div id="names-manage"></div></div>
+    <div class="page" id="page-shoes-names"><button class="back-btn" onclick="goTo('shoes-range')">← Back</button><div class="page-header"><div class="page-title" id="title-names">Models</div></div><div id="names-manage"></div></div>
     <div class="page" id="page-shoes-products"><button class="back-btn" onclick="goTo('shoes-names')">← Back</button><div class="page-header"><div class="page-title" id="title-products">Products</div></div><div class="cards-grid" id="shoes-cards"></div></div>
     <div class="page" id="page-clothes"><button class="back-btn" onclick="goTo('inventory')">← Back</button><div class="page-header"><div class="page-title">👕 Clothes</div></div><div class="cards-grid" id="clothes-cards"></div></div>
     <div class="page" id="page-accessory-types"><button class="back-btn" onclick="goTo('inventory')">← Back</button><div class="page-header"><div class="page-title">📱 Accessories</div></div><div class="folder-grid-sm" id="accessory-types-folders"></div></div>
@@ -1403,8 +1403,10 @@ function nrSharePub2(pinHash){
   var ph=nrShPhones(),ce=D.customerEdits||{};
   var orders=(D.deliveryOrders||[]).filter(function(o){return nrShDmy(o.date)===today}).map(function(o){
     var k=String(o.orderNum||'').toUpperCase().replace(/\s+/g,''),e=ce[k]||{},st=o.status||'done',dcn=+o.deliveryCharge||0;
-    return {id:o.id,n:String(o.orderNum||''),ph:String(e.phone||ph[k]||''),pa:+o.productAmount||0,
-      dc:(o.dcOrig!=null?+o.dcOrig:dcn),got:(st==='done'?0:dcn),cc:+o.copyCost||0,st:st,t:o.time||''}});
+    var szs=((o.items||[]).map(function(x){return x&&x.size}).filter(Boolean));
+    if(!szs.length&&o.osProduct&&o.osProduct.size)szs=[o.osProduct.size];
+    return {id:o.id,n:String(o.orderNum||''),sz:szs.join(', '),pa:+o.productAmount||0,
+      dc:(o.dcOrig!=null?+o.dcOrig:dcn),got:(st==='done'?0:dcn),st:st,t:o.time||''}});
   var shoes=((D.personalInventory||{}).shoes||[]).map(function(p){
     var st=p.stock||{},tot=0;Object.keys(st).forEach(function(z){tot+=(+st[z]||0)});
     var im=(p.design&&p.design[0])||(p.raw&&p.raw[0])||'';if(im&&typeof im==='object')im=im.url||'';
@@ -1520,12 +1522,12 @@ async function loadData(){
   D.products.shoes.forEach(p=>{
     if(!p.colors)p.colors=[];if(!p.raw)p.raw=[];if(!p.design)p.design=[];
     if(!p.video)p.video=[];if(!p.stock)p.stock={};if(!p.sizes)p.sizes=[];
-    if(!p.made)p.made='Other';p.sizeRange='36-46';
+    if(!p.made)p.made='Other';if(!p.sizeRange)p.sizeRange='36-41';
   });
   (D.personalInventory.shoes||[]).forEach(p=>{
     if(!p.colors)p.colors=[];if(!p.raw)p.raw=[];if(!p.design)p.design=[];
     if(!p.video)p.video=[];if(!p.stock)p.stock={};if(!p.sizes)p.sizes=[];
-    if(!p.made)p.made='Other';p.sizeRange='36-46';
+    if(!p.made)p.made='Other';if(!p.sizeRange)p.sizeRange='36-41';
   });
   document.getElementById('loadingScreen').style.display='none';
   document.getElementById('loginPage').style.display='flex';
@@ -1572,11 +1574,12 @@ const COUNTRIES=['Vietnam','China','Indonesia','Turkey','Bangladesh','Other'];
 const COUNTRY_FLAGS={'Vietnam':'🇻🇳','China':'🇨🇳','Indonesia':'🇮🇩','Turkey':'🇹🇷','Bangladesh':'🇧🇩','Other':'🌍'};
 const COUNTRY_CLS={'Vietnam':'folder-vietnam','China':'folder-china','Indonesia':'folder-indonesia','Turkey':'folder-turkey','Bangladesh':'folder-bangladesh','Other':'folder-other'};
 const SIZE_RANGES=[
-  {id:'36-46',label:'36 — 46',sizes:['36','37','38','39','40','41','42','43','44','45','46'],cls:'folder-range3'}
+  {id:'36-41',label:'36 — 41',sizes:['36','37','38','39','40','41'],cls:'folder-range1'},
+  {id:'40-47',label:'40 — 47',sizes:['40','41','42','43','44','45','46','47'],cls:'folder-range2'},
+  {id:'36-47',label:'36 — 47',sizes:['36','37','38','39','40','41','42','43','44','45','46','47'],cls:'folder-range3'},
 ];
 const ALL_SIZES=['36','37','38','39','40','41','42','43','44','45','46','47'];
 const CLOTH_SIZES=['S','M','L','XL','XXL','3XL'];
-function szWithExtra(p,base){const a=base.slice();(p.sizes||[]).concat(Object.keys(p.stock||{}).filter(function(z){return (Number(p.stock[z])||0)>0;})).forEach(function(z){if(/^\d+$/.test(z)&&a.indexOf(z)<0)a.push(z);});return a.sort(function(x,y){return Number(x)-Number(y);});}
 function szUnion(p){const a=(p.sizes||[]).slice();Object.keys(p.stock||{}).forEach(function(z){if(a.indexOf(z)<0&&(Number(p.stock[z])||0)>0)a.push(z);});return a;}
 function szListFor(cat){return cat==='clothes'?CLOTH_SIZES:ALL_SIZES;}
 function szSort(a,b){const A=CLOTH_SIZES.indexOf(a),B=CLOTH_SIZES.indexOf(b);if(A>=0||B>=0)return (A<0?99:A)-(B<0?99:B);return Number(a)-Number(b);}
@@ -2236,13 +2239,13 @@ function renderCountryPage(){
   });
   html+='</div>';document.getElementById('country-folders').innerHTML=html;
 }
-function selCountry(c){curCountry=c;document.getElementById('title-range').textContent=COUNTRY_FLAGS[c]+' '+curBrand+' '+c;selRange('36-46');}
+function selCountry(c){curCountry=c;document.getElementById('title-range').textContent=COUNTRY_FLAGS[c]+' '+curBrand+' '+c;goTo('shoes-range');}
 
 // SIZE RANGE
 function renderRangePage(){
   let html='<div class="folder-grid">';
   SIZE_RANGES.forEach(r=>{
-    const rangeProds=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===r.id);
+    const rangeProds=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===r.id);
     const cnt=rangeProds.length;
     const totalStock=rangeProds.reduce((s,p)=>s+Object.values(p.stock||{}).reduce((a,b)=>a+(b||0),0),0);
     html+=`<div class="folder-card ${r.cls}" onclick="selRange('${r.id}')">
@@ -2259,7 +2262,7 @@ function selRange(r){curRange=r;const rObj=SIZE_RANGES.find(x=>x.id===r);documen
 // SHOE NAMES
 function renderNamesPage(){
   const edit=canEdit();
-  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange);
+  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange);
   const names=[...new Set(prods.map(p=>p.name))];
   let html=edit?`<button class="btn btn-gold btn-full" onclick="openAddShoeName()">+ Add Model</button>`:'';
   html+='<div class="manage-list">';
@@ -2277,7 +2280,7 @@ function renderNamesPage(){
   html+='</div>';document.getElementById('names-manage').innerHTML=html;
 }
 function openAddShoeName(){
-  qSelSizes=[];const rObj=SIZE_RANGES.find(x=>x.id===curRange);const rangeSizes=ALL_SIZES;
+  qSelSizes=[];const rObj=SIZE_RANGES.find(x=>x.id===curRange);const rangeSizes=rObj?rObj.sizes:['36','37','38','39','40','41'];
   document.getElementById('quickModalTitle').textContent='Add Shoe Model';
   document.getElementById('quickModalBody').innerHTML=`
     <div class="form-group"><label class="form-label">Shoe Name</label><input class="form-input" id="q-name" placeholder="e.g. Air Force 1"/></div>
@@ -2302,7 +2305,7 @@ function saveNewShoe(){
 function deleteShoeName(n){
   if(!confirm('Delete "'+n+'"?'))return;
   const prods=getProds();
-  prods.shoes=prods.shoes.filter(p=>!(p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===n));
+  prods.shoes=prods.shoes.filter(p=>!(p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===n));
   save();renderNamesPage();showNotif('Deleted!');
 }
 function editShoeName(oldName){
@@ -2310,7 +2313,7 @@ function editShoeName(oldName){
   if(!newName||newName.trim()===''||newName.trim()===oldName)return;
   const n=newName.trim();
   getProds().shoes.forEach(p=>{
-    if(p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===oldName)p.name=n;
+    if(p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===oldName)p.name=n;
   });
   save();renderNamesPage();showNotif('Renamed!');
 }
@@ -2322,7 +2325,7 @@ function refreshShoesView(){
   renderShoeModelsForBrand(edit);
 }
 function renderShoeCards(){
-  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&'36-46'===curRange&&p.name===curName);
+  const prods=getProds().shoes.filter(p=>p.brand===curBrand&&(p.made||'Other')===curCountry&&(p.sizeRange||'36-41')===curRange&&p.name===curName);
   const edit=canEdit();
   let html=edit?`<div style="grid-column:1/-1;margin-bottom:0.5rem;"><button class="btn btn-gold btn-full" onclick="openAddProduct('shoes')">+ Add Product</button></div>`:'';
   if(!prods.length)html+='<div class="empty-state"><div>📦</div><p>No products</p></div>';
@@ -2330,8 +2333,8 @@ function renderShoeCards(){
   document.getElementById('shoes-cards').innerHTML=html;
 }
 function productCardHTML(cat,p){
-  const rObj=SIZE_RANGES.find(x=>x.id==='36-46');
-  const allSizes=cat==='clothes'?CLOTH_SIZES:szWithExtra(p,(rObj?rObj.sizes:['36','37','38','39','40','41','42','43','44','45','46']));
+  const rObj=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));
+  const allSizes=cat==='clothes'?CLOTH_SIZES:(rObj?rObj.sizes:['36','37','38','39','40','41']);
   const sizesHtml=`<div class="sizes-row">${allSizes.map(sz=>`<span class="size-chip ${(p.sizes&&p.sizes.includes(sz)&&(p.stock[sz]||0)>0)?'size-avail':'size-unavail'}">${sz}</span>`).join('')}</div>`;
   const firstImg=p.raw&&p.raw.length?p.raw[0]:null;
   const cardImgHtml=firstImg?`<img src="${firstImg}" style="width:100%;height:100%;object-fit:cover;"/>`:`<span style="font-size:3.5rem">👟</span>`;
@@ -2851,7 +2854,7 @@ function openAddCaseModel(){
 function saveNewCaseModel(){
   const name=document.getElementById('q-casemodel').value.trim();if(!name)return;
   const cost=role==='owner'?(parseFloat(document.getElementById('q-casecost').value)||0):0;
-  getProds().accessories.push({id:'p'+Date.now(),brand:curCaseBrand,name,type:'case',caseSeries:CASE_SERIES_MAP[curCaseBrand]?curCaseSeries:null,made:'',sizeRange:'36-46',branch:document.getElementById('q-casebranch').value,reg:parseFloat(document.getElementById('q-casereg').value)||0,last:parseFloat(document.getElementById('q-caselast').value)||0,cost,colors:[],sizes:[],stock:{},raw:[],design:[],video:[],caseDesigns:[],sold:0,soldToday:0,lastDate:''});
+  getProds().accessories.push({id:'p'+Date.now(),brand:curCaseBrand,name,type:'case',caseSeries:CASE_SERIES_MAP[curCaseBrand]?curCaseSeries:null,made:'',sizeRange:'36-41',branch:document.getElementById('q-casebranch').value,reg:parseFloat(document.getElementById('q-casereg').value)||0,last:parseFloat(document.getElementById('q-caselast').value)||0,cost,colors:[],sizes:[],stock:{},raw:[],design:[],video:[],caseDesigns:[],sold:0,soldToday:0,lastDate:''});
   save();closeModal('quickModal');refreshCaseView();showNotif('Model added!');
 }
 function deleteCaseModel(n){
@@ -3131,7 +3134,7 @@ function saveAddProduct(){
 
 const BR_ADD={},BR_OPEN={};
 function brParties(){const l=(D&&D.partyNames&&D.partyNames.length?D.partyNames:['DREAM WORLD','NYC','ASEEL','AROSWSS','LOUXOR','MODINA FASHION','YEA BILAS','ATM','GIFT PLACE','DAY TO DAY','SILK HOUSE','MY G','GATLANTIC','HOME SPORTS']);return l.filter(n=>n&&n!=='OUR SHOP');}
-function brSizesOf(p){if((p.sizes||[]).some(s=>CLOTH_SIZES.includes(s)))return CLOTH_SIZES;const r=SIZE_RANGES.find(x=>x.id==='36-46');return szWithExtra(p,r?r.sizes:['36','37','38','39','40','41','42','43','44','45','46']);}
+function brSizesOf(p){if((p.sizes||[]).some(s=>CLOTH_SIZES.includes(s)))return CLOTH_SIZES;const r=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));return r?r.sizes:['36','37','38','39','40','41'];}
 function brHTML(cat,id){
   const p=(getProds()[cat]||[]).find(x=>x.id===id);if(!p)return '';
   const B=p.branches||{};const parties=brParties();const all=brSizesOf(p);
@@ -3189,8 +3192,8 @@ function openDetail(cat,id){
     <div style="color:#e07070;font-weight:600">Last: QR ${p.last}</div>
     <div style="opacity:0.6">${COUNTRY_FLAGS[p.made]||'🌍'} ${p.made||'—'}</div>
   </div>`;
-  const rObj=SIZE_RANGES.find(x=>x.id==='36-46');
-  const allSizes=cat==='clothes'?CLOTH_SIZES:szWithExtra(p,(rObj?rObj.sizes:['36','37','38','39','40','41','42','43','44','45','46']));
+  const rObj=SIZE_RANGES.find(x=>x.id===(p.sizeRange||'36-41'));
+  const allSizes=cat==='clothes'?CLOTH_SIZES:(rObj?rObj.sizes:['36','37','38','39','40','41']);
   html+=`<div class="section-divider">📏 Sizes</div><div class="sizes-row">${allSizes.map(sz=>`<span class="size-chip ${(p.sizes&&p.sizes.includes(sz)&&(p.stock[sz]||0)>0)?'size-avail':'size-unavail'}">${sz}${role==='owner'?` (${p.stock[sz]||0})`:''}</span>`).join('')}</div>`;
   if(!isPersonalInventory&&canEdit())html+=`<div class="section-divider">🏪 Shops (party) that have it</div><div id="br-sec-${id}">${brHTML(cat,id)}</div>`;
   if(edit&&p.sizes&&p.sizes.length){
@@ -4352,7 +4355,7 @@ function onOurShopBrand(sel){
       const range=this.value;
       [modelEl,sizeEl,colorEl].forEach(e=>{e.style.display='none';});
       if(!range)return;
-      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)).map(p=>p.name))];
+      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)).map(p=>p.name))];
       modelEl.innerHTML=`<option value="">Select Model...</option>${models.map(m=>`<option>${m}</option>`).join('')}`;
       modelEl.style.display='block';
       modelEl.onchange=function(){
@@ -4360,7 +4363,7 @@ function onOurShopBrand(sel){
         [sizeEl,colorEl].forEach(e=>{e.style.display='none';});
         if(!model)return;
         // Get ALL products with same brand/made/range/model (different colors)
-        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model);
+        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model);
         if(!prods.length)return;
         // Collect all available sizes across all color variants
         const allSizes={};
@@ -4495,14 +4498,14 @@ function buildOurShopItem(parentDiv,container,idx,total){
         var range=this.value;
         [modelSel,sizeSel,colorSel].forEach(function(e){e.style.display='none';});
         if(!range)return;
-        var models=[...new Set(shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range);}).map(function(p){return p.name;}))];
+        var models=[...new Set(shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range);}).map(function(p){return p.name;}))];
         modelSel.innerHTML='<option value="">Select Model...</option>'+models.map(function(m){return '<option>'+m+'</option>';}).join('');
         modelSel.style.display='block';
         modelSel.onchange=function(){
           var model=this.value;
           [sizeSel,colorSel].forEach(function(e){e.style.display='none';});
           if(!model)return;
-          var prods=shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model;});
+          var prods=shoes.filter(function(p){return p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model;});
           var allSizes={};
           prods.forEach(function(prod){szUnion(prod).forEach(function(sz){if((prod.stock[sz]||0)>0){allSizes[sz]=(allSizes[sz]||0)+(prod.stock[sz]||0);}});});
           var sizes=Object.keys(allSizes).sort(function(a,b){return Number(a)-Number(b);});
@@ -5143,7 +5146,7 @@ function onEditOsBrand(sel,orderId,preload){
       const range=this.value;
       [modelEl,sizeEl,colorEl].forEach(e=>{e.style.display='none';});
       if(!range)return;
-      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)).map(p=>p.name))];
+      const models=[...new Set((pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)).map(p=>p.name))];
       modelEl.innerHTML=`<option value="">Select Model...</option>${models.map(m=>`<option ${preload&&preload.model===m?'selected':''}>${m}</option>`).join('')}`;
       modelEl.style.display='block';
       if(preload&&preload.model)setTimeout(()=>{modelEl.value=preload.model;modelEl.onchange();},50);
@@ -5151,7 +5154,7 @@ function onEditOsBrand(sel,orderId,preload){
         const model=this.value;
         [sizeEl,colorEl].forEach(e=>{e.style.display='none';});
         if(!model)return;
-        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||'36-46'===range)&&p.name===model);
+        const prods=(pi.shoes||[]).filter(p=>p.brand===brand&&(p.made||'Other')===made&&(range==='36-46'||(p.sizeRange||'36-41')===range)&&p.name===model);
         const allSizes={};
         prods.forEach(prod=>{szUnion(prod).forEach(sz=>{if((prod.stock[sz]||0)>0){if(!allSizes[sz])allSizes[sz]=0;allSizes[sz]+=(prod.stock[sz]||0);}});});
         const sizes=Object.keys(allSizes).sort((a,b)=>Number(a)-Number(b));

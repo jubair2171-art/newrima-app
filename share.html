@@ -55,7 +55,7 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 <div id="lerr"></div></div></div>
 <div id="app" style="display:none">
 <div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
-<div id="tp"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
+<div id="tp" style="display:none"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
 <div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
 <div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Today</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
 <div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div>
@@ -105,10 +105,10 @@ function R(){
   $('ft').textContent='Updated '+fmtT(SNAP.at)}
 function card(o){
   var cls=o.st==='done'?'done':'cancel',h='<div class="o '+cls+'"><div class="oh"><span class="no">'+esc(o.n)+'</span><span class="q">QR '+(o.pa+(o.st==='done'?o.dc:0))+'</span></div>'
-   +'<div class="dt">📞 '+(esc(o.ph)||'–')+' · 🚚 DC '+(o.dc?o.dc:'Free')+(o.st!=='done'?' · charge paid QR '+o.got:'')+'</div>';
+   +'<div class="dt">'+(o.sz?'👟 Size '+esc(o.sz):'')+'</div>';
   if(ASK[o.id]){h+='<div class="pay"><div class="t">🚫 Cancelled · charge paid?</div>'+(ASK[o.id]===2?'<div class="r">QR <input id="g'+o.id+'" type="number" inputmode="numeric" placeholder="0" value="'+o.dc+'"><button class="y" onclick="CG(\''+o.id+'\')">Save</button></div>':'<div class="r"><button class="y" onclick="ASK[\''+o.id+'\']=2;R()">💵 Yes</button><button class="n" onclick="CN(\''+o.id+'\',0)">No</button></div>')+'</div>'}
   else h+='<div class="bt"><button class="bd'+(o.st==='done'?'':' off')+'" onclick="DN(\''+o.id+'\')">✓ Done</button><button class="bc'+(o.st==='done'?' off':'')+'" onclick="ASK[\''+o.id+'\']=1;R()">✕ Cancel</button><button class="be" onclick="EDT[\''+o.id+'\']=!EDT[\''+o.id+'\'];R()">✎</button></div>';
-  if(EDT[o.id])h+='<div class="ed"><div><label>Order number</label><input id="en'+o.id+'" value="'+esc(o.n)+'"></div><div><label>Price</label><input id="ea'+o.id+'" type="number" value="'+o.pa+'"></div><div style="grid-column:1/3"><label>Mobile (locked)</label><input value="'+esc(o.ph)+'" disabled></div><button class="sv" onclick="SV(\''+o.id+'\')">Save</button></div>';
+  if(EDT[o.id])h+='<div class="ed"><div><label>Order number</label><input id="en'+o.id+'" value="'+esc(o.n)+'"></div><div><label>Price</label><input id="ea'+o.id+'" type="number" value="'+o.pa+'"></div><button class="sv" onclick="SV(\''+o.id+'\')">Save</button></div>';
   return h+'</div>'}
 function push(e){e.id='e'+Date.now()+Math.random().toString(36).slice(2,6);e.email=USER;e.at=Date.now();
   return db.collection('newrima').doc('daily_edits').set({list:firebase.firestore.FieldValue.arrayUnion(e)},{merge:true}).catch(function(x){alert('Could not save: '+x.message)})}
