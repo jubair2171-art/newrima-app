@@ -57,7 +57,7 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 <div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
 <div id="tp" style="display:none"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
 <div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
-<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Today</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
+<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
 <div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div>
 <div class="foot" id="ft"></div>
 </div>
@@ -84,8 +84,10 @@ function L1(){var e=$('em').value.trim().toLowerCase(),p=$('pn').value.trim();
 function OUT(){try{localStorage.removeItem('nrds')}catch(e){}location.reload()}
 /* ---------- data ---------- */
 function orders(){
-  if(!SNAP||SNAP.date!==todayQ())return [];
-  var L=(SNAP.orders||[]).map(function(o){return Object.assign({},o)});
+  if(!SNAP)return [];
+  var tp=todayQ().split('/'),yd=new Date(Date.UTC(+tp[2],+tp[1]-1,+tp[0]-1)),yq=('0'+yd.getUTCDate()).slice(-2)+'/'+('0'+(yd.getUTCMonth()+1)).slice(-2)+'/'+yd.getUTCFullYear();
+  var L=(SNAP.orders||[]).map(function(o){var c=Object.assign({},o);if(!c.d)c.d=SNAP.date;return c}).filter(function(o){return o.d===todayQ()||o.d===yq});
+  L.forEach(function(o){o.yq=yq});
   EDITS.slice().sort(function(a,b){return a.at-b.at}).forEach(function(e){
     var o=L.find(function(x){return x.id===e.oid});if(!o)return;
     if(e.act==='st'){if(e.st==='done'){o.st='done';o.got=0}else{o.st='cancel';o.got=+e.got||0}}
@@ -100,7 +102,9 @@ function R(){
   var O=orders(),d=0,c=0,t=0,pr=0,dc=0,anyc=false;
   O.forEach(function(o){if(o.st==='done'){d++;t+=o.pa+o.dc;if(o.cc>0){pr+=o.pa-o.cc;anyc=true}}else{c++;t+=o.got;dc+=o.got}});
   $('n').textContent=d;$('amt').textContent=t;$('pf').textContent=anyc?pr:'–';$('nd').textContent=d;$('nc').textContent=c;$('ndc').textContent=dc;
-  $('list').innerHTML=O.length?O.map(card).join(''):'<div class="foot">No orders yet today</div>';
+  var tq=todayQ(),hd=function(t,n){return '<div style="margin:12px 4px 4px;font-weight:800;font-size:13px;color:#4b3fd0">'+t+' <span style="color:#6b7090;font-weight:600">· '+n+' orders</span></div>'};
+  var OT=O.filter(function(o){return o.d===tq}),OY=O.filter(function(o){return o.d!==tq});
+  $('list').innerHTML=O.length?(hd('📅 Today',OT.length)+(OT.length?OT.map(card).join(''):'<div class="foot">No orders yet today</div>')+hd('⏮ Yesterday',OY.length)+(OY.length?OY.map(card).join(''):'<div class="foot">No orders yesterday</div>')):'<div class="foot">No orders yet</div>';
   inv();lg();
   $('ft').textContent='Updated '+fmtT(SNAP.at)}
 function card(o){
