@@ -108,12 +108,9 @@ function R(){
   inv();lg();
   $('ft').textContent='Updated '+fmtT(SNAP.at)}
 function card(o){
-  var cls=o.st==='done'?'done':'cancel',h='<div class="o '+cls+'"><div class="oh"><span class="no">'+esc(o.n)+'</span><span class="q">QR '+(o.pa+(o.st==='done'?o.dc:0))+'</span></div>'
-   +'<div class="dt">'+(o.sz?'👟 Size '+esc(o.sz):'')+'</div>';
-  if(ASK[o.id]){h+='<div class="pay"><div class="t">🚫 Cancelled · charge paid?</div>'+(ASK[o.id]===2?'<div class="r">QR <input id="g'+o.id+'" type="number" inputmode="numeric" placeholder="0" value="'+o.dc+'"><button class="y" onclick="CG(\''+o.id+'\')">Save</button></div>':'<div class="r"><button class="y" onclick="ASK[\''+o.id+'\']=2;R()">💵 Yes</button><button class="n" onclick="CN(\''+o.id+'\',0)">No</button></div>')+'</div>'}
-  else h+='<div class="bt"><button class="bd'+(o.st==='done'?'':' off')+'" onclick="DN(\''+o.id+'\')">✓ Done</button><button class="bc'+(o.st==='done'?' off':'')+'" onclick="ASK[\''+o.id+'\']=1;R()">✕ Cancel</button><button class="be" onclick="EDT[\''+o.id+'\']=!EDT[\''+o.id+'\'];R()">✎</button></div>';
-  if(EDT[o.id])h+='<div class="ed"><div><label>Order number</label><input id="en'+o.id+'" value="'+esc(o.n)+'"></div><div><label>Price</label><input id="ea'+o.id+'" type="number" value="'+o.pa+'"></div><button class="sv" onclick="SV(\''+o.id+'\')">Save</button></div>';
-  return h+'</div>'}
+  var cls=o.st==='done'?'done':'cancel',lab=o.st==='done'?'\u2713 Done':'\u2715 Cancel',col=o.st==='done'?'#2e7d32':'#c62828';
+  return '<div class="o '+cls+'"><div class="oh"><span class="no">'+esc(o.n)+'</span><span class="q">QR '+(o.pa+(o.st==='done'?o.dc:0))+'</span></div>'
+   +'<div class="dt">'+(o.sz?'\ud83d\udc5f Size '+esc(o.sz):'')+'<span style="float:right;font-weight:800;color:'+col+'">'+lab+'</span></div></div>'}
 function push(e){e.id='e'+Date.now()+Math.random().toString(36).slice(2,6);e.email=USER;e.at=Date.now();
   return db.collection('newrima').doc('daily_edits').set({list:firebase.firestore.FieldValue.arrayUnion(e)},{merge:true}).catch(function(x){alert('Could not save: '+x.message)})}
 function DN(id){push({act:'st',oid:id,st:'done'})}
