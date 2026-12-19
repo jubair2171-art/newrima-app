@@ -435,6 +435,7 @@ function render(){
   const ae=document.activeElement,aid=ae&&ae.id,sel=ae&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const keep={};["fBrand","fModel","fName","fPrice","fOrig","rnInput","oInput","rcNote"].forEach(k=>{if($(k))keep[k]=$(k).value});
   const v=S.view;
+  try{sessionStorage.setItem("nrOLpos",JSON.stringify({view:S.view,cat:S.cat,sup:S.sup,oid:S.oid,orig:S.orig,brand:S.brand}))}catch(e){}
   $("app").innerHTML=(v==="splash"?vSplash():v==="home"?vHome():v==="cat"?vCat():v==="receive"?vReceive():v==="allc"?vAllc():vDetails())+(v==="splash"?"":`<p class="note">${storeNote}</p>`)+lightbox();
   for(const k in keep)if($(k))$(k).value=keep[k];
   if(aid&&$(aid)){const el=$(aid);el.focus({preventScroll:true});if(sel)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}
@@ -918,6 +919,7 @@ async function copyOrder(){
   if(!d||!d.items){
     try{const r=await fetch("orderlist-seed.json");d=await r.json();items=d.items||{};ords=d.orders||{};persistAll()}catch(e){items={};ords={}}
   }else{items=d.items||{};ords=d.orders||{}}
+  try{const p=JSON.parse(sessionStorage.getItem("nrOLpos")||"null");if(p&&p.view&&p.view!=="splash"){S.view=p.view;S.cat=p.cat||S.cat;S.sup=p.sup===undefined?null:p.sup;S.oid=p.oid||null;S.orig=p.orig||"all";S.brand=p.brand||"all";if(S.oid&&!ordersOf(S.cat).some(o=>o.id===S.oid))S.oid=null}}catch(e){}
   render();
 })();
 </script>
