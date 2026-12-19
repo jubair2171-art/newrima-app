@@ -319,7 +319,7 @@ function orderBar(c){
     <button class="otab add" data-onew>+ New</button></div>`;
   if(S.oform)h+=`<form class="oform" id="oForm"><input id="oInput" value="${esc(S.oform.type==="new"?"Order "+(l.length+1):(o?o.name:""))}" autocomplete="off">${S.oform.type==="new"&&catalogOf(c.k).length?`<label class="note" style="flex-basis:100%;display:flex;gap:6px;align-items:center"><input type="checkbox" id="oCarry" checked style="flex:0 0 auto;min-width:0;width:16px;height:16px"> Bring all ${catalogOf(c.k).length} ${c.k==="shoes"?"shoes":"items"} from earlier orders (photo, brand, model, price), sizes empty</label>`:""}<button class="btn xs primary" type="submit">Save</button><button class="btn xs" type="button" data-ocancel>Cancel</button></form>`;
   if(o)h+=`<div class="ohead"><span class="status st-${stOf(o)}">${STL[stOf(o)]}</span><span class="actions" style="gap:6px">${S.oconfirm?`<span class="note">Delete ${esc(o.name)} and all its items?</span><button class="btn xs danger" data-odelyes>Yes, delete</button><button class="btn xs" data-odelno>No</button>`:
-    `<button class="btn xs" data-orename>Edit name</button><button class="btn xs" data-ocopy>Copy</button><button class="btn xs danger" data-odel>Delete</button>`}</span></div>`;
+    `<button class="btn xs" data-orename>Edit name</button><button class="btn xs primary" data-oagain>🔁 Order again</button><button class="btn xs" data-ocopy>Copy</button><button class="btn xs danger" data-odel>Delete</button>`}</span></div>`;
   return h+wfBlock(o)+`</div>`;
 }
 function copyBox(){return `<div><textarea class="copybox" id="copyBox" readonly>${esc(S.copy)}</textarea><div class="actions" style="margin-top:8px;align-items:center"><button class="btn xs" data-copyclose>Close</button><span class="note">Select the text and copy it</span></div></div>`}
@@ -444,6 +444,13 @@ async function deleteOrder(oid){
   persistAll();
   toast(`${o.name} deleted`);
 }
+async function orderAgain(oid){
+  const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
+  const name="Order "+(ordersOf(S.cat).length+1);toast("Creating…");
+  const nid=await newOrder(S.cat,name);
+  let k=0;for(const i of its){const {id,example,sizes,...rest}=i;await writeItem("a"+Date.now().toString(36)+(k++),{...rest,order:nid,sizes:{},created:Date.now()})}
+  S.oid=nid;S.orig="all";S.brand="all";S.open=null;render();toast(`${name} created from ${o.name}: ${k} items. Enter the sizes.`);
+}
 async function copyOrderTo(oid){
   const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
   const name="Order "+(ordersOf(S.cat).length+1);toast("Copying…");
@@ -498,6 +505,7 @@ document.addEventListener("click",e=>{
   if("odel" in d){S.oconfirm=true;render();return}
   if("odelno" in d){S.oconfirm=false;render();return}
   if("odelyes" in d){deleteOrder(S.oid);return}
+  if("oagain" in d){orderAgain(S.oid);return}
   if("ocopy" in d){copyOrderTo(S.oid);return}
   if("home" in d){go("home");return}
   if(d.panel){S.panel=S.panel===d.panel?null:d.panel;render();return}
