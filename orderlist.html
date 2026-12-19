@@ -474,11 +474,11 @@ async function deleteOrder(oid){
   toast(`${o.name} deleted`);
 }
 async function orderAgain(oid){
-  const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
+  const o=curOrder();if(!o)return;const list=catalogOf(S.cat);
   const name="Order "+(ordersOf(S.cat).length+1);toast("Creating…");
   const nid=await newOrder(S.cat,name,supOf(o));
-  let k=0;for(const i of its){const {id,example,sizes,...rest}=i;await writeItem("a"+Date.now().toString(36)+(k++),{...rest,order:nid,sizes:{},created:Date.now()})}
-  S.oid=nid;S.orig="all";S.brand="all";S.open=null;render();toast(`${name} created from ${o.name}: ${k} items. Enter the sizes.`);
+  let k=0;for(const i of list){const {id,example,sizes,...rest}=i;await writeItem("a"+Date.now().toString(36)+(k++),{...rest,order:nid,sizes:{},created:Date.now()})}
+  S.oid=nid;S.orig="all";S.brand="all";S.open=null;render();toast(`${name} created with all ${k} items from every order. Enter the sizes.`);
 }
 async function copyOrderTo(oid){
   const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
