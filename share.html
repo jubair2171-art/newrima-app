@@ -57,8 +57,8 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 <div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
 <div id="tp" style="display:none"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
 <div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
-<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
-<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div>
+<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t4" onclick="T(4)">💰 Money</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
+<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div><div id="mn" style="display:none"></div>
 <div class="foot" id="ft"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -105,7 +105,7 @@ function R(){
   var tq=todayQ(),hd=function(t,n){return '<div style="margin:12px 4px 4px;font-weight:800;font-size:13px;color:#4b3fd0">'+t+' <span style="color:#6b7090;font-weight:600">· '+n+' orders</span></div>'};
   var OT=O.filter(function(o){return o.d===tq}),OY=O.filter(function(o){return o.d!==tq});
   $('list').innerHTML=O.length?(hd('📅 Today',OT.length)+(OT.length?OT.map(card).join(''):'<div class="foot">No orders yet today</div>')+hd('⏮ Yesterday',OY.length)+(OY.length?OY.map(card).join(''):'<div class="foot">No orders yesterday</div>')):'<div class="foot">No orders yet</div>';
-  inv();lg();
+  inv();lg();mny();
   $('ft').textContent='Updated '+fmtT(SNAP.at)}
 function card(o){
   var cls=o.st==='done'?'done':'cancel',lab=o.st==='done'?'\u2713 Done':'\u2715 Cancel',col=o.st==='done'?'#2e7d32':'#c62828';
@@ -135,7 +135,16 @@ function lg(){
   EDITS.forEach(function(e){L.push({u:e.email,t:e.at,m:(e.act==='st'?'Status → '+e.st+(e.got?' (charge QR '+e.got+')':''):'Edit → '+(e.n||'')+' / QR '+e.pa)+' · waiting'})});
   L.sort(function(a,b){return b.t-a.t});
   $('lg').innerHTML=L.length?L.map(function(l){return '<div class="br"><div class="h"><span>'+esc(l.u)+'</span><span style="font-weight:600;color:#6b7090">'+fmtT(l.t)+'</span></div><div class="dt">'+esc(l.m)+'</div></div>'}).join(''):'<div class="foot">No changes yet</div>'}
-function T(k){TAB=k;$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
+function mny(){
+  var F=(SNAP.fin||[]),tq=todayQ();
+  var R=function(l,v,c){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px"><span>'+l+'</span><b style="color:'+(c||'#222')+'">QR '+v+'</b></div>'};
+  $('mn').innerHTML=F.length?F.map(function(f,i){var pc=f.profit>=0?'#2e7d32':'#c62828';
+    return '<div class="br"><div class="h"><span>'+(f.d===tq?'\ud83d\udcc5 Today':'\u23ee Yesterday')+' \u00b7 '+esc(f.d)+'</span><span style="font-weight:600;color:#6b7090">'+f.dn+' done \u00b7 '+f.cn+' cancel</span></div>'
+    +'<div style="text-align:center;margin:8px 0 4px"><div style="font-size:11px;color:#6b7090">PROFIT</div><div style="font-size:30px;font-weight:800;color:'+pc+'">QR '+f.profit+'</div></div>'
+    +R('Total amount (Done)',f.tot)+R('Party bill',f.pb)+(f.os?R('\ud83d\udc5f Own-shop shoes ('+f.os+' pcs, cost +25 each)',f.os*25):'')
+    +'<div style="margin:10px 0 2px;font-weight:800;font-size:12px;color:#a33">EXPENSES \u00b7 QR '+f.ex+'</div>'
+    +R('\ud83d\udce2 Boosting',f.b)+R('\ud83d\ude9a Delivery charge (rider paid)',f.rd)+R('\ud83c\udfea Party payment',f.pp)+R('\ud83e\udd1d Partner expense',f.pt)+R('\ud83c\udfe0 Room and shop rent',f.rt)+R('Emon expense',f.em)+R('\ud83d\udc5f Shoes expense',f.sh)+R('Other expenses',f.ot)+'</div>'}).join(''):'<div class="foot">Open the New Rima app once to load the figures</div>'}
+function T(k){TAB=k;$('mn').style.display=k==4?'':'none';$('t4').className=k==4?'on':'';$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
 /* ---------- start ---------- */
 function start(){
   db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(e){SNAP={on:false,err:String(e&&e.code||'error')};R()});
