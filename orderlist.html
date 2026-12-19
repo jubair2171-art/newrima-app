@@ -153,6 +153,16 @@ h1.pg em{font-style:normal;color:var(--cc,var(--p1))}
 .listsum{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px}
 .listsum b{font-family:var(--mono);color:var(--p4)}
 .listsum .btn{background:transparent;color:var(--bg);border-color:var(--bg)}
+.supcard{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-left:8px solid var(--sc);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.supcard b{display:block;font-size:18px;font-weight:900}.supcard small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.supav{width:46px;height:46px;border-radius:50%;background:var(--sc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:0 0 46px}
+.supadd{width:100%;border:2px dashed #c9a84c;background:transparent;color:#a8841f;border-radius:16px;padding:14px;font-weight:800}
+.suphead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.supname{font-size:22px;font-weight:900;flex:1}
+.supcols{display:flex;gap:10px;align-items:flex-start}.sidec{flex:0 0 96px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.mainc{flex:1;min-width:0}
+.po{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 8px;margin-bottom:6px;font-size:12px;font-weight:800}
+.po small{display:block;font-weight:600;color:var(--muted);font-size:10.5px}
+.po[aria-selected="true"]{background:#0B8F7A;border-color:#0B8F7A;color:#fff}.po[aria-selected="true"] small{color:#d4f4ec}
 .otabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .otabs::-webkit-scrollbar{display:none}
 .otab{flex:0 0 auto;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:7px 14px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;min-width:84px;text-align:left}
@@ -225,7 +235,7 @@ const BRANDC={nike:"p5",adidas:"p3",jordan:"p1",puma:"p6","new balance":"p2",asi
 
 let items={},ords={};
 const goneOrds=new Set();
-const S={view:"home",cat:"shoes",oid:null,oform:null,oconfirm:false,panel:null,orig:"all",brand:"all",open:null,add:false,copy:null,rename:null};
+const S={sup:null,view:"home",cat:"shoes",oid:null,oform:null,oconfirm:false,panel:null,orig:"all",brand:"all",open:null,add:false,copy:null,rename:null};
 let photoFor=null,storeNote="Saved in the New Rima app · same list on every device";
 const timers={},saving={},dirty={};
 
@@ -288,6 +298,7 @@ function vHome(){
 function vCat(){
   const c=C(S.cat),l=inCat(S.cat),s=sum(l);
   const brands=uniq(l.map(i=>i.brand)),models=uniq(l.map(i=>i.brand+"\u0001"+i.model));
+  if(S.sup===null)return `<div class="top" style="--cc:var(--${c.c})"><button class="back" data-home>← All categories</button><h1 class="pg"><em>${c.label}</em></h1><button class="btn xs" data-allc style="align-self:flex-start">✅ All confirmed orders</button></div>${supList(c)}`;
   let h=`<div class="top" style="--cc:var(--${c.c})"><button class="back" data-home>← All categories</button><h1 class="pg"><em>${c.label}</em></h1><button class="btn xs" data-allc style="align-self:flex-start">✅ All confirmed orders</button></div>${orderBar(c)}
   ${S.oid?"":`<div class="bblock"><div class="empty">No orders yet. Tap <b>+ New</b> to start one.</div></div>`}
   <div class="stats">
@@ -312,20 +323,32 @@ function vCat(){
   if(S.copy!=null)h+=copyBox();
   return h;
 }
+const supOf=o=>o.sup||(/^order\s*\d+$/i.test(o.name||"")?"No party":(o.name||"No party"));
+const SUPCOL=["#E8492E","#6A3FD8","#0B8F7A","#D2357A","#1F5FE0","#D88E00"];
+function supNames(k){const m=[];ordersOf(k).forEach(o=>{const n=supOf(o);if(!m.includes(n))m.push(n)});return m}
+function supList(c){
+  const names=supNames(c.k);let h=`<div class="note" style="margin:8px 2px 10px;font-weight:800">Pick a party</div>`;
+  names.forEach((n,i)=>{const os=ordersOf(c.k).filter(o=>supOf(o)===n);let q=0;os.forEach(o=>{q+=sum(all().filter(x=>catOf(x)===c.k&&ordId(x)===o.id)).q});
+    h+=`<button class="supcard" style="--sc:${SUPCOL[i%SUPCOL.length]}" data-sup="${esc(n)}"><span class="supav">${esc(n[0]||"?")}</span><span style="flex:1;text-align:left"><b>${esc(n)}</b><small>${os.length} order${os.length===1?"":"s"} \u00b7 ${q} ${c.unit}</small></span><span style="font-size:22px;color:#999">\u203a</span></button>`});
+  if(S.oform&&S.oform.type==="addsup")h+=`<form class="oform" id="oForm"><input id="oInput" placeholder="Party name" autocomplete="off"><button class="btn xs primary" type="submit">Save</button><button class="btn xs" type="button" data-ocancel>Cancel</button></form>`;
+  else h+=`<button class="supadd" data-addsup>+ Add party</button>`;
+  return h}
+function supRepick(k){const os=ordersOf(k).filter(o=>supOf(o)===S.sup);if(!os.length){S.sup=null;S.oid=null;return}
+  const d=os.filter(o=>stOf(o)==="draft");const pool=(d.length?d:os).slice().sort((a,b)=>(b.created||0)-(a.created||0));S.oid=pool[0].id}
 function orderBar(c){
-  const l=ordersOf(c.k),o=curOrder();
+  const l=ordersOf(c.k).filter(x=>supOf(x)===S.sup),o=curOrder();
   const tab=x=>{const q=sum(all().filter(i=>catOf(i)===c.k&&ordId(i)===x.id)).q;
     return `<button class="otab" role="tab" aria-selected="${x.id===S.oid}" data-pick="${esc(x.id)}"><b><span class="sdot" style="background:${STC[stOf(x)]||STC.draft}"></span>${esc(x.name)}</b><small>${x.created?new Date(x.created).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"\u2014"} \u00b7 ${q} ${c.unit}</small></button>`};
+  const side=x=>{const q=sum(all().filter(i=>catOf(i)===c.k&&ordId(i)===x.id)).q;
+    return `<button class="po" aria-selected="${x.id===S.oid}" data-pick="${esc(x.id)}">${esc(x.name)}<small>${x.created?new Date(x.created).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"\u2014"} \u00b7 ${q}</small></button>`};
   const act=l.filter(x=>stOf(x)==="draft"),dn=l.filter(x=>stOf(x)!=="draft").sort((a,b)=>(b.created||0)-(a.created||0));
-  let h=`<div class="obar" style="--cc:var(--${c.c})"><button class="btn primary" data-onew style="width:100%;margin:0 0 8px;font-weight:800;padding:.65rem">\u2795 New order <small style="font-weight:600;opacity:.85">(old orders and their reports stay)</small></button>
-    <div class="note" style="margin:2px 2px 4px;font-weight:800">\u270f\ufe0f In progress \u00b7 ${act.length}</div>
-    <div class="otabs" role="tablist">${act.map(tab).join("")||'<span class="note" style="padding:8px">No draft order. Tap New order.</span>'}<button class="otab add" data-onew>+ New</button></div>
-    <div class="note" style="margin:10px 2px 4px;font-weight:800;color:#0B8F7A">\u2705 Done \u00b7 ${dn.length}</div>
-    <div class="otabs" role="tablist">${dn.map(tab).join("")||'<span class="note" style="padding:8px">Confirmed orders will appear here.</span>'}</div>`;
-  if(S.oform)h+=`<form class="oform" id="oForm"><input id="oInput" value="${esc(S.oform.type==="new"?"Order "+(l.length+1):(o?o.name:""))}" autocomplete="off">${S.oform.type==="new"&&catalogOf(c.k).length?`<label class="note" style="flex-basis:100%;display:flex;gap:6px;align-items:center"><input type="checkbox" id="oCarry" checked style="flex:0 0 auto;min-width:0;width:16px;height:16px"> Bring all ${catalogOf(c.k).length} ${c.k==="shoes"?"shoes":"items"} from earlier orders (photo, brand, model, price), sizes empty</label>`:""}<button class="btn xs primary" type="submit">Save</button><button class="btn xs" type="button" data-ocancel>Cancel</button></form>`;
+  let h=`<div class="obar" style="--cc:var(--${c.c})"><div class="suphead"><button class="back" data-supback>\u2190 All parties</button><b class="supname">${esc(S.sup)}</b><button class="btn xs" data-osup>Change party</button></div>
+    <div class="supcols"><div class="sidec"><div class="note" style="font-weight:800;color:#0B8F7A;margin:0 0 6px">\u2705 CONFIRMED \u00b7 ${dn.length}</div>${dn.map(side).join("")||'<span class="note">None yet</span>'}</div><div class="mainc">
+    <div class="otabs" role="tablist">${act.map(tab).join("")||'<span class="note" style="padding:8px">No draft order.</span>'}<button class="otab add" data-onew>+ New</button></div>`;
+  if(S.oform)h+=`<form class="oform" id="oForm"><input id="oInput" value="${esc(S.oform.type==="new"?"Order "+(l.length+1):S.oform.type==="osup"?S.sup:(o?o.name:""))}" autocomplete="off">${S.oform.type==="new"&&catalogOf(c.k).length?`<label class="note" style="flex-basis:100%;display:flex;gap:6px;align-items:center"><input type="checkbox" id="oCarry" checked style="flex:0 0 auto;min-width:0;width:16px;height:16px"> Bring all ${catalogOf(c.k).length} ${c.k==="shoes"?"shoes":"items"} from earlier orders (photo, brand, model, price), sizes empty</label>`:""}<button class="btn xs primary" type="submit">Save</button><button class="btn xs" type="button" data-ocancel>Cancel</button></form>`;
   if(o)h+=`<div class="ohead"><span class="status st-${stOf(o)}">${STL[stOf(o)]}</span><span class="actions" style="gap:6px">${S.oconfirm?`<span class="note">Delete ${esc(o.name)} and all its items?</span><button class="btn xs danger" data-odelyes>Yes, delete</button><button class="btn xs" data-odelno>No</button>`:
     `<button class="btn xs" data-orename>Edit name</button><button class="btn xs primary" data-oagain>🔁 Order again</button><button class="btn xs" data-ocopy>Copy</button><button class="btn xs danger" data-odel>Delete</button>`}</span></div>`;
-  return h+wfBlock(o)+`</div>`;
+  return h+wfBlock(o)+`</div></div></div>`;
 }
 function copyBox(){return `<div><textarea class="copybox" id="copyBox" readonly>${esc(S.copy)}</textarea><div class="actions" style="margin-top:8px;align-items:center"><button class="btn xs" data-copyclose>Close</button><span class="note">Select the text and copy it</span></div></div>`}
 
@@ -336,7 +359,8 @@ function vDetails(){
   if(S.brand!=="all"&&!brands.includes(S.brand))S.brand="all";
   const l=S.brand==="all"?byO:byO.filter(i=>i.brand===S.brand);
   const cnt=o=>o==="all"?base.length:base.filter(i=>(i.origin||"vn")===o).length;
-  let h=`<div class="top" style="--cc:var(--${c.c})"><button class="back" data-back-cat>← ${c.label}</button><div class="row-between"><h1 class="pg"><em>${c.label}</em> details</h1><button class="btn primary xs" data-add>+ Add item</button></div></div>${orderBar(c)}`;
+  let h=`<div class="top" style="--cc:var(--${c.c})"><button class="back" data-back-cat>← ${c.label}</button><div class="row-between"><h1 class="pg"><em>${c.label}</em> details</h1><button class="btn primary xs" data-add>+ Add item</button></div></div>${S.sup===null?supList(c):orderBar(c)}`;
+  if(S.sup===null)return h.replace(/<button class="btn primary xs" data-add>\+ Add item<\/button>/,"");
   if(S.add)h+=addForm(c);
   h+=`<div class="filters"><div class="seg">${["all","vn","cn"].map(o=>`<button data-orig="${o}" aria-pressed="${S.orig===o}">${o==="all"?"All":ORIG[o]} <span class="mono" style="opacity:.7">${cnt(o)}</span></button>`).join("")}</div>
     ${brands.length>1?`<div class="chips"><button class="chip" data-brand="all" aria-pressed="${S.brand==="all"}">All brands</button>${brands.map(b=>`<button class="chip" style="${bvars(b)}" data-brand="${esc(b)}" aria-pressed="${S.brand===b}">${esc(b)}</button>`).join("")}</div>`:""}</div>`;
@@ -428,7 +452,7 @@ function persistLocal(){persistAll()}
 function persistOrds(){persistAll()}
 function scheduleSave(id,delay=600){clearTimeout(timers[id]);dirty[id]=true;timers[id]=setTimeout(()=>save(id),delay)}
 async function saveOrder(id){const o=ords[id];if(!o)return;persistAll()}
-async function newOrder(cat,name){const id="o"+Date.now().toString(36);ords[id]={cat,name,created:Date.now(),status:"draft"};await saveOrder(id);return id}
+async function newOrder(cat,name,sup){const id="o"+Date.now().toString(36);ords[id]={cat,name,created:Date.now(),status:"draft",...(sup?{sup}:{})};await saveOrder(id);return id}
 const newestOrder=k=>{const l=ordersOf(k);return l.length?l[l.length-1].id:null};
 function catalogOf(k){
   const key=i=>[i.brand,i.model,i.name].map(x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ")).join("|");
@@ -445,21 +469,21 @@ async function carryInto(cat,oid){
 async function deleteOrder(oid){
   const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
   S.oconfirm=false;for(const i of its){delete items[i.id];clearTimeout(timers[i.id]);dirty[i.id]=false}
-  delete ords[oid];goneOrds.add(oid);S.oid=newestOrder(S.cat);S.open=null;render();
+  delete ords[oid];goneOrds.add(oid);supRepick(S.cat);S.open=null;render();
   persistAll();
   toast(`${o.name} deleted`);
 }
 async function orderAgain(oid){
   const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
   const name="Order "+(ordersOf(S.cat).length+1);toast("Creating…");
-  const nid=await newOrder(S.cat,name);
+  const nid=await newOrder(S.cat,name,supOf(o));
   let k=0;for(const i of its){const {id,example,sizes,...rest}=i;await writeItem("a"+Date.now().toString(36)+(k++),{...rest,order:nid,sizes:{},created:Date.now()})}
   S.oid=nid;S.orig="all";S.brand="all";S.open=null;render();toast(`${name} created from ${o.name}: ${k} items. Enter the sizes.`);
 }
 async function copyOrderTo(oid){
   const o=curOrder();if(!o)return;const its=all().filter(i=>catOf(i)===S.cat&&ordId(i)===oid);
   const name="Order "+(ordersOf(S.cat).length+1);toast("Copying…");
-  const nid=await newOrder(S.cat,name);
+  const nid=await newOrder(S.cat,name,supOf(o));
   let k=0;for(const i of its){const {id,example,...rest}=i;await writeItem("c"+Date.now().toString(36)+(k++),{...rest,order:nid,created:Date.now()})}
   S.oid=nid;S.orig="all";S.brand="all";render();toast(`Copied as ${name}. Edit the quantities.`);
 }
@@ -498,9 +522,13 @@ document.addEventListener("click",e=>{
   if("lbClose" in d){S.photoView=null;render();return}
   if("enter" in d){go("home");return}
   if("splash" in d){go("splash");return}
-  if(d.go){S.cat=d.go;S.panel=null;S.oid=newestOrder(d.go);
+  if(d.go){S.cat=d.go;S.panel=null;S.sup=null;S.oid=newestOrder(d.go);
     if(!S.oid){newOrder(d.go,"Order 1").then(id=>{S.oid=id;S.orig="all";S.brand="all";go("details");S.add=true;render()});return}
     go("cat");return}
+  if(d.sup!==undefined){S.sup=d.sup;supRepick(S.cat);S.orig="all";S.brand="all";S.open=null;S.oform=null;render();return}
+  if("supback" in d){S.sup=null;S.oform=null;render();return}
+  if("addsup" in d){S.oform={type:"addsup"};render();setTimeout(()=>{const i=$("oInput");if(i)i.focus()},0);return}
+  if("osup" in d){S.oform={type:"osup"};render();setTimeout(()=>{const i=$("oInput");if(i){i.focus();i.select()}},0);return}
   if(d.pick){S.oid=d.pick;S.orig="all";S.brand="all";S.open=null;S.add=false;S.oform=null;S.oconfirm=false;S.copy=null;render();return}
   if("onew" in d){S.oform={type:"new"};S.oconfirm=false;render();setTimeout(()=>{const i=$("oInput");if(i){i.focus();i.select()}},0);return}
   if("orename" in d){S.oform={type:"rename"};render();setTimeout(()=>{const i=$("oInput");if(i){i.focus();i.select()}},0);return}
@@ -512,7 +540,7 @@ document.addEventListener("click",e=>{
   if("odelyes" in d){deleteOrder(S.oid);return}
   if("oagain" in d){orderAgain(S.oid);return}
   if("ocopy" in d){copyOrderTo(S.oid);return}
-  if("home" in d){go("home");return}
+  if("home" in d){S.sup=null;go("home");return}
   if(d.panel){S.panel=S.panel===d.panel?null:d.panel;render();return}
   if("details" in d){S.orig="all";S.brand="all";go("details");return}
   if(d.detailBrand!==undefined){S.orig="all";S.brand=d.detailBrand;go("details");return}
@@ -567,7 +595,9 @@ function addSize(el){const id=el.dataset.newsize,v=el.value.trim();if(!v||!items
 
 document.addEventListener("submit",async e=>{
   if(e.target.id==="oForm"){e.preventDefault();const v=$("oInput").value.trim();if(!v){$("oInput").focus();return}
-    if(S.oform.type==="new"){const carry=$("oCarry")&&$("oCarry").checked;const cat=S.cat;const id=await newOrder(cat,v);S.oid=id;S.orig="all";S.brand="all";S.oform=null;render();
+    if(S.oform.type==="addsup"){const id=await newOrder(S.cat,"Order 1",v);S.sup=v;S.oid=id;S.oform=null;render();toast("Party added");return}
+    if(S.oform.type==="osup"){const o=curOrder();if(o){ords[o.id]={...ordBase(o),sup:v};saveOrder(o.id);S.sup=v;toast("Moved to "+v)}S.oform=null;render();return}
+    if(S.oform.type==="new"){const carry=$("oCarry")&&$("oCarry").checked;const cat=S.cat;const id=await newOrder(cat,v,S.sup);S.oid=id;S.orig="all";S.brand="all";S.oform=null;render();
       if(carry){toast("Bringing items…");const k=await carryInto(cat,id);render();toast(`${v} created with ${k} items. Enter the sizes.`)}else toast("Order created");return}
     else{const o=curOrder();if(o){ords[o.id]={...ordBase(o),name:v};saveOrder(o.id);toast("Renamed")}}
     S.oform=null;render();return}
