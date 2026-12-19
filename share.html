@@ -141,7 +141,7 @@ function mny(){
   $('mn').innerHTML=F.length?F.map(function(f,i){var pc=f.profit>=0?'#2e7d32':'#c62828';
     return '<div class="br"><div class="h"><span>'+(f.d===tq?'\ud83d\udcc5 Today':'\u23ee Yesterday')+' \u00b7 '+esc(f.d)+'</span><span style="font-weight:600;color:#6b7090">'+f.dn+' done \u00b7 '+f.cn+' cancel</span></div>'
     +'<div style="text-align:center;margin:8px 0 4px"><div style="font-size:11px;color:#6b7090">PROFIT</div><div style="font-size:30px;font-weight:800;color:'+pc+'">QR '+f.profit+'</div></div>'
-    +R('Total amount (Done)',f.tot)+R('Party bill',f.pb)
+    +R('Total amount (Done)',f.tot)
     +'<div style="margin:10px 0 2px;font-weight:800;font-size:12px;color:#a33">EXPENSES \u00b7 QR '+f.ex+'</div>'
     +R('\ud83d\udce2 Boosting',f.b)+R('\ud83d\ude9a Delivery charge (rider paid)',f.rd)+R('\ud83c\udfea Party payment',f.pp)+R('\ud83e\udd1d Partner expense',f.pt)+R('\ud83c\udfe0 Room and shop rent',f.rt)+R('Emon expense',f.em)+R('\ud83d\udc5f Shoes expense',f.sh)+R('Other expenses',f.ot)+'</div>'}).join(''):'<div class="foot">Open the New Rima app once to load the figures</div>'}
 function T(k){TAB=k;$('mn').style.display=k==4?'':'none';$('t4').className=k==4?'on':'';$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
