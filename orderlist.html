@@ -314,9 +314,14 @@ function vCat(){
 }
 function orderBar(c){
   const l=ordersOf(c.k),o=curOrder();
-  let h=`<div class="obar" style="--cc:var(--${c.c})"><button class="btn primary" data-onew style="width:100%;margin:0 0 8px;font-weight:800;padding:.65rem">➕ New order <small style="font-weight:600;opacity:.85">(old orders and their reports stay)</small></button><div class="otabs" role="tablist">${l.map(x=>{const q=sum(all().filter(i=>catOf(i)===c.k&&ordId(i)===x.id)).q;
-    return `<button class="otab" role="tab" aria-selected="${x.id===S.oid}" data-pick="${esc(x.id)}"><b><span class="sdot" style="background:${STC[stOf(x)]||STC.draft}"></span>${esc(x.name)}</b><small>${x.created?new Date(x.created).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"—"} · ${q} ${c.unit}</small></button>`}).join("")}
-    <button class="otab add" data-onew>+ New</button></div>`;
+  const tab=x=>{const q=sum(all().filter(i=>catOf(i)===c.k&&ordId(i)===x.id)).q;
+    return `<button class="otab" role="tab" aria-selected="${x.id===S.oid}" data-pick="${esc(x.id)}"><b><span class="sdot" style="background:${STC[stOf(x)]||STC.draft}"></span>${esc(x.name)}</b><small>${x.created?new Date(x.created).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"\u2014"} \u00b7 ${q} ${c.unit}</small></button>`};
+  const act=l.filter(x=>stOf(x)==="draft"),dn=l.filter(x=>stOf(x)!=="draft").sort((a,b)=>(b.created||0)-(a.created||0));
+  let h=`<div class="obar" style="--cc:var(--${c.c})"><button class="btn primary" data-onew style="width:100%;margin:0 0 8px;font-weight:800;padding:.65rem">\u2795 New order <small style="font-weight:600;opacity:.85">(old orders and their reports stay)</small></button>
+    <div class="note" style="margin:2px 2px 4px;font-weight:800">\u270f\ufe0f In progress \u00b7 ${act.length}</div>
+    <div class="otabs" role="tablist">${act.map(tab).join("")||'<span class="note" style="padding:8px">No draft order. Tap New order.</span>'}<button class="otab add" data-onew>+ New</button></div>
+    <div class="note" style="margin:10px 2px 4px;font-weight:800;color:#0B8F7A">\u2705 Done \u00b7 ${dn.length}</div>
+    <div class="otabs" role="tablist">${dn.map(tab).join("")||'<span class="note" style="padding:8px">Confirmed orders will appear here.</span>'}</div>`;
   if(S.oform)h+=`<form class="oform" id="oForm"><input id="oInput" value="${esc(S.oform.type==="new"?"Order "+(l.length+1):(o?o.name:""))}" autocomplete="off">${S.oform.type==="new"&&catalogOf(c.k).length?`<label class="note" style="flex-basis:100%;display:flex;gap:6px;align-items:center"><input type="checkbox" id="oCarry" checked style="flex:0 0 auto;min-width:0;width:16px;height:16px"> Bring all ${catalogOf(c.k).length} ${c.k==="shoes"?"shoes":"items"} from earlier orders (photo, brand, model, price), sizes empty</label>`:""}<button class="btn xs primary" type="submit">Save</button><button class="btn xs" type="button" data-ocancel>Cancel</button></form>`;
   if(o)h+=`<div class="ohead"><span class="status st-${stOf(o)}">${STL[stOf(o)]}</span><span class="actions" style="gap:6px">${S.oconfirm?`<span class="note">Delete ${esc(o.name)} and all its items?</span><button class="btn xs danger" data-odelyes>Yes, delete</button><button class="btn xs" data-odelno>No</button>`:
     `<button class="btn xs" data-orename>Edit name</button><button class="btn xs primary" data-oagain>🔁 Order again</button><button class="btn xs" data-ocopy>Copy</button><button class="btn xs danger" data-odel>Delete</button>`}</span></div>`;
