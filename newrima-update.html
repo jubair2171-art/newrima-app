@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New Rima Update</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#1b1d3a;--mut:#6b7090;--bg:#eef6ff;--card:#fff;--done:#12a05c;--can:#e5484d;--gold:#f5a524;--vio:#6d4aff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:11px;padding-bottom:30px}
+.top{background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff;padding:9px 12px 40px;border-radius:0 0 16px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:12px}.top span{font-size:9px;opacity:.9}.top u{margin-left:8px;cursor:pointer}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-30px 8px 0}
+.s{background:var(--card);border-radius:11px;padding:6px 4px;text-align:center;box-shadow:0 4px 12px rgba(40,50,120,.14)}
+.s small{color:var(--mut);font-size:8.5px;font-weight:600}.s b{display:block;font-size:15px;margin-top:1px}
+.s.a b{color:var(--done)}.s.b b{color:var(--vio)}.s.g b{color:#d97706}
+.row3{display:flex;gap:5px;margin:7px 8px;font-size:9px;font-weight:700}
+.row3 span{flex:1;text-align:center;padding:3px 2px;border-radius:8px;background:var(--card)}
+.d{color:var(--done)}.c{color:var(--can)}
+.tabs{display:flex;gap:5px;margin:0 8px 7px}.tabs b{flex:1;text-align:center;padding:5px;border-radius:8px;background:var(--card);font-size:10px;cursor:pointer}.tabs b.on{background:var(--vio);color:#fff}
+.o{background:var(--card);margin:0 8px 6px;border-radius:11px;padding:6px 8px;border-left:4px solid var(--gold)}
+.o.done{border-color:var(--done)}.o.cancel{border-color:var(--can)}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.no{font-size:12px;font-weight:800}.q{font-size:12px;font-weight:800;color:var(--vio)}
+.dt{color:var(--mut);font-size:9px;margin-top:1px;line-height:1.35}
+.bt{display:grid;grid-template-columns:1fr 1fr 34px;gap:5px;margin-top:5px}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:5px;font-size:10px;cursor:pointer;color:#fff}
+.bd{background:var(--done)}.bc{background:var(--can)}.be{background:#e4e7fb;color:var(--ink)}
+.bt button.off{opacity:.35}
+.pay{margin-top:5px;background:rgba(229,72,77,.1);border-radius:8px;padding:5px}
+.pay div.t{font-weight:700;font-size:9.5px;margin-bottom:4px}.pay .r{display:flex;gap:4px;align-items:center}
+.pay button{background:#fff;color:var(--ink);border:1.5px solid #cfd3ee;flex:1}
+.pay button.y{border-color:var(--done);color:var(--done)}.pay button.n{border-color:var(--can);color:var(--can)}
+input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;border:1.5px solid #cfd3ee;background:#fff;color:var(--ink)}
+.ed{margin-top:5px;background:rgba(109,74,255,.08);border-radius:8px;padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ed label{font-size:8.5px;color:var(--mut);display:block}.ed input{width:100%}.ed .sv{grid-column:1/3;background:var(--vio)}
+.br{background:var(--card);margin:0 8px 6px;border-radius:11px;padding:6px 8px}.br .h{display:flex;justify-content:space-between;font-weight:800;font-size:11px}
+.m{display:flex;gap:8px;margin-top:6px}.m .ph{position:relative;width:54px;height:54px;border-radius:9px;background:#e6eaf8;overflow:hidden;flex:none}
+.m .ph img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.m .ph i{position:absolute;inset:0}
+.m .tx{flex:1}.m .tx .n{font-weight:700;font-size:10px;display:flex;justify-content:space-between}
+.m .tx .s2{color:var(--mut);font-size:9px}
+.z{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.z i{font-style:normal;font-size:9px;background:rgba(109,74,255,.12);color:var(--vio);padding:1px 5px;border-radius:6px;font-weight:700}
+.pc{font-size:8.5px;font-weight:800;background:#fff4d6;color:#8a5a00;border:1px solid #f5a524;border-radius:99px;padding:0 6px;margin-left:3px}
+.foot{margin:12px;color:var(--mut);font-size:9px;text-align:center}
+#gate,#closed{position:fixed;inset:0;background:linear-gradient(135deg,#6d4aff,#0ea5e9);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
+.bx{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:300px;text-align:center}
+.bx input{width:100%;margin-bottom:7px;padding:9px;font-size:12px}.bx button{width:100%;padding:9px;font-size:12px}
+#lerr{color:var(--can);font-size:10px;margin-top:6px;min-height:12px}
+.pic-guard{-webkit-touch-callout:none;user-select:none}
+</style></head><body class="pic-guard" oncontextmenu="return false">
+<div id="closed" style="display:none"><div class="bx"><div style="font-size:26px">🔒</div><b style="font-size:13px">This page is closed</b></div></div>
+<div id="gate" style="display:none"><div class="bx"><b style="font-size:13px">🛵 New Rima Update</b>
+<div style="color:#6b7090;font-size:10px;margin:4px 0 10px">Enter your Gmail and the PIN</div>
+<input id="em" type="email" inputmode="email" placeholder="you@gmail.com" autocomplete="email">
+<input id="pn" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off">
+<button class="bd" id="b1" onclick="L1()">Enter</button>
+<div id="lerr"></div></div></div>
+<div id="app" style="display:none">
+<div class="top"><b>🛵 New Rima Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
+<div id="tp" style="display:none"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
+<div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
+<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t4" onclick="T(4)">💰 Money</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
+<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div><div id="mn" style="display:none"></div>
+<div class="foot" id="ft"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBctrsR7q0srHAgIHEZnltolhqVhQDgv2E",authDomain:"newrima-app.firebaseapp.com",projectId:"newrima-app",storageBucket:"newrima-app.firebasestorage.app",messagingSenderId:"491608219375"});
+var db=firebase.firestore(),SNAP=null,EDITS=[],USER='',TAB=1,OPEN={},ASK={},EDT={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function todayQ(){return new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar'})}
+function fmtT(t){try{return new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Qatar',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function thumb(u){return u&&u.indexOf('res.cloudinary.com')>-1?u.replace('/upload/','/upload/w_160,h_160,c_fill,q_auto/'):u}
+/* ---------- sign in ---------- */
+function sess(){try{var s=JSON.parse(localStorage.getItem('nrds')||'null');if(s&&s.exp>Date.now()&&s.email)return s}catch(e){}return null}
+function api(p,b){return fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('nr|'+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function L1(){var e=$('em').value.trim().toLowerCase(),p=$('pn').value.trim();
+  if(!/^[^\s@]+@gmail\.com$/.test(e)){$('lerr').textContent='Enter a Gmail address';return}
+  if(!/^\d{4}$/.test(p)){$('lerr').textContent='Enter the 4-digit PIN';return}
+  if(!SNAP||!SNAP.ph){$('lerr').textContent='Please wait a moment and try again';return}
+  sha(p).then(function(h){if(h!==SNAP.ph){$('lerr').textContent='Wrong PIN';return}
+    localStorage.setItem('nrds',JSON.stringify({email:e,ph:h,exp:Date.now()+12*3600e3}));$('lerr').textContent='';R()})}
+function OUT(){try{localStorage.removeItem('nrds')}catch(e){}location.reload()}
+/* ---------- data ---------- */
+function orders(){
+  if(!SNAP)return [];
+  var tp=todayQ().split('/'),yd=new Date(Date.UTC(+tp[2],+tp[1]-1,+tp[0]-1)),yq=('0'+yd.getUTCDate()).slice(-2)+'/'+('0'+(yd.getUTCMonth()+1)).slice(-2)+'/'+yd.getUTCFullYear();
+  var L=(SNAP.orders||[]).map(function(o){var c=Object.assign({},o);if(!c.d)c.d=SNAP.date;return c}).filter(function(o){return o.d===todayQ()||o.d===yq});
+  L.forEach(function(o){o.yq=yq});
+  EDITS.slice().sort(function(a,b){return a.at-b.at}).forEach(function(e){
+    var o=L.find(function(x){return x.id===e.oid});if(!o)return;
+    if(e.act==='st'){if(e.st==='done'){o.st='done';o.got=0}else{o.st='cancel';o.got=+e.got||0}}
+    else if(e.act==='ed'){if(e.n)o.n=e.n;if(e.pa!=null)o.pa=+e.pa}});
+  return L}
+function R(){
+  if(!SNAP||SNAP.on===false){$('closed').querySelector('b').textContent=SNAP&&SNAP.err?'Cannot connect ('+SNAP.err+')':'This page is closed';$('closed').style.display='flex';$('app').style.display='none';return}
+  var S0=sess();
+  if(!S0||S0.ph!==SNAP.ph){$('closed').style.display='none';$('app').style.display='none';$('gate').style.display='flex';return}
+  USER=S0.email;$('gate').style.display='none';$('closed').style.display='none';$('app').style.display='';
+  $('dt').textContent=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Qatar',weekday:'short',day:'numeric',month:'short'});
+  var O=orders(),d=0,c=0,t=0,pr=0,dc=0,anyc=false;
+  O.forEach(function(o){if(o.st==='done'){d++;t+=o.pa+o.dc;if(o.cc>0){pr+=o.pa-o.cc;anyc=true}}else{c++;t+=o.got;dc+=o.got}});
+  $('n').textContent=d;$('amt').textContent=t;$('pf').textContent=anyc?pr:'–';$('nd').textContent=d;$('nc').textContent=c;$('ndc').textContent=dc;
+  var tq=todayQ(),hd=function(t,n){return '<div style="margin:12px 4px 4px;font-weight:800;font-size:13px;color:#4b3fd0">'+t+' <span style="color:#6b7090;font-weight:600">· '+n+' orders</span></div>'};
+  var OT=O.filter(function(o){return o.d===tq}),OY=O.filter(function(o){return o.d!==tq});
+  $('list').innerHTML=O.length?(hd('📅 Today',OT.length)+(OT.length?OT.map(card).join(''):'<div class="foot">No orders yet today</div>')+hd('⏮ Yesterday',OY.length)+(OY.length?OY.map(card).join(''):'<div class="foot">No orders yesterday</div>')):'<div class="foot">No orders yet</div>';
+  inv();lg();mny();
+  $('ft').textContent='Updated '+fmtT(SNAP.at)}
+function card(o){
+  var cls=o.st==='done'?'done':'cancel',lab=o.st==='done'?'\u2713 Done':'\u2715 Cancel',col=o.st==='done'?'#2e7d32':'#c62828';
+  return '<div class="o '+cls+'"><div class="oh"><span class="no">'+esc(o.n)+'</span><span class="q">QR '+(o.pa+(o.st==='done'?o.dc:0))+'</span></div>'
+   +'<div class="dt">'+(o.sz?'\ud83d\udc5f Size '+esc(o.sz):'')+'<span style="float:right;font-weight:800;color:'+col+'">'+lab+'</span></div></div>'}
+function push(e){e.id='e'+Date.now()+Math.random().toString(36).slice(2,6);e.email=USER;e.at=Date.now();
+  return db.collection('newrima').doc('daily_edits').set({list:firebase.firestore.FieldValue.arrayUnion(e)},{merge:true}).catch(function(x){alert('Could not save: '+x.message)})}
+function DN(id){push({act:'st',oid:id,st:'done'})}
+function CN(id,g){delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
+function CG(id){var g=+$('g'+id).value||0;delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
+function SV(id){var n=$('en'+id).value.trim(),a=+$('ea'+id).value;delete EDT[id];push({act:'ed',oid:id,n:n,pa:isNaN(a)?null:a})}
+/* ---------- inventory ---------- */
+var PRICE={'new balance 530':85,'samba':72,'new balance 9060':58,'till':90,'campus':78,'puma':85,'taiger':82};
+function pr(p){var v=PRICE[String(p.n||'').trim().toLowerCase()];return v||0}
+function inv(){
+  var S=(SNAP.shoes||[]),tot=0,val=0,B={};
+  S.forEach(function(p){tot+=p.t;val+=p.t*pr(p);(B[p.b]=B[p.b]||[]).push(p)});
+  var h='<div class="br" style="background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff"><div class="h"><span>👟 Total shoes</span><span>'+tot+' pairs'+(val?'<small style="display:block;text-align:right;font-size:7.5px;font-weight:600;opacity:.6">QR '+val+'</small>':'')+'</span></div></div>';
+  Object.keys(B).sort().forEach(function(b){var c=0;B[b].forEach(function(p){c+=p.t});
+    h+='<div class="br"><div class="h" style="cursor:pointer" onclick="OPEN[\''+esc(b).replace(/'/g,'')+'\']=!OPEN[\''+esc(b).replace(/'/g,'')+'\'];inv2()"><span>'+esc(b)+'</span><span>'+c+' pairs ▾</span></div>';
+    if(OPEN[b.replace(/'/g,'')])B[b].forEach(function(p){
+      var sz=Object.keys(p.st).filter(function(z){return +p.st[z]>0}).sort(function(a,b){return a-b}).map(function(z){return '<i>'+esc(z)+' × '+p.st[z]+'</i>'}).join('');
+      h+='<div class="m"><div class="ph">'+(p.im?'<img src="'+esc(thumb(p.im))+'" draggable="false" alt="">':'')+'<i></i></div><div class="tx"><div class="n"><span>'+esc(p.n)+(pr(p)?' <b class="pc">QR '+pr(p)+'</b>':'')+'</span><span>'+p.t+' pairs</span></div><div class="s2">'+esc([p.c,p.m].filter(Boolean).join(' · '))+'</div><div class="z">'+sz+'</div></div></div>'});
+    h+='</div>'});
+  $('inv').innerHTML=h}
+function inv2(){inv()}
+function lg(){
+  var L=(SNAP.log||[]).map(function(l){return{u:l.u,t:l.t,m:l.m}});
+  EDITS.forEach(function(e){L.push({u:e.email,t:e.at,m:(e.act==='st'?'Status → '+e.st+(e.got?' (charge QR '+e.got+')':''):'Edit → '+(e.n||'')+' / QR '+e.pa)+' · waiting'})});
+  L.sort(function(a,b){return b.t-a.t});
+  $('lg').innerHTML=L.length?L.map(function(l){return '<div class="br"><div class="h"><span>'+esc(l.u)+'</span><span style="font-weight:600;color:#6b7090">'+fmtT(l.t)+'</span></div><div class="dt">'+esc(l.m)+'</div></div>'}).join(''):'<div class="foot">No changes yet</div>'}
+var MM=0;
+function MS(k){MM=k;mny()}
+function mny2(F2){
+  var n=function(v){return Number(v||0).toLocaleString('en-US')};
+  var R=function(l,v,c){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #eee;font-size:12px"><span>'+l+'</span><b style="color:'+(c||'#222')+'">'+v+'</b></div>'};
+  var ch=function(t,c){return '<b style="background:'+c+';color:#fff;border-radius:99px;padding:1px 7px;font-size:9.5px">'+t+'</b>'};
+  var bx=function(nm,c,bg,bd,x){return '<div style="border-radius:10px;background:'+bg+';border:1px solid '+bd+';padding:6px 8px;margin:6px 0;font-size:11.5px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">'+ch(nm,c)+'<span style="color:#6b7090;font-size:10px">'+x.p+' pairs</span></div>'
+    +'<div style="display:flex;justify-content:space-between;padding:2px 0"><span>Sale</span><b>QR '+n(x.s)+'</b></div><div style="display:flex;justify-content:space-between;padding:2px 0"><span>Party payment</span><b style="color:#a33">QR '+n(x.pp)+'</b></div>'
+    +'<div style="display:flex;justify-content:space-between;padding:2px 0;border-top:1px dashed '+bd+'"><span>Profit</span><b style="color:#2e7d32">QR '+n(x.pf)+'</b></div></div>'};
+  var avg=function(a,k){return k?(Math.round(a/k*10)/10):0};
+  var card=function(f,title){
+    var rid='<div style="margin:2px 0 6px;border-radius:9px;background:#f4f1ff;padding:4px 8px;font-size:11px"><div style="display:flex;justify-content:space-between;padding:2px 0">'+ch('Rider No. 1','#6d4aff')+'<span><span style="color:#6b7090;font-size:9.5px">'+f.r1.n+' orders · '+avg(f.r1.a,f.r1.n)+' each</span> <b style="color:#6d4aff">QR '+n(f.r1.a)+'</b></span></div>'
+      +'<div style="display:flex;justify-content:space-between;padding:2px 0;border-top:1px dashed #cfc8ff">'+ch('Other riders','#0ea5e9')+'<span><span style="color:#6b7090;font-size:9.5px">'+f.ot.n+' orders · 17 each</span> <b style="color:#0ea5e9">QR '+n(f.ot.a)+'</b></span></div></div>';
+    return '<div class="br"><div class="h"><span>'+title+'</span><span style="font-weight:600;color:#6b7090;font-size:9.5px">'+f.dn+' done · '+f.cn+' cancel · '+f.ex+' exch</span></div>'
+      +R('Total amount (Done)',n(f.tot))+R('\u2212 Party payment',n(f.pp),'#a33')
+      +'<div style="text-align:center;margin:8px 0 2px;background:#e8f7ee;border-radius:10px;padding:6px"><div style="font-size:10px;color:#6b7090">PROFIT (total \u2212 party)</div><div style="font-size:28px;font-weight:800;color:#2e7d32">QR '+n(f.profit)+'</div></div>'
+      +bx('Regular shop','#f59e0b','#fff7ea','#f3d3a0',f.rg)+bx('Our Shop (personal inventory)','#10b981','#effaf5','#b6e8d2',f.os)
+      +'<div style="margin:10px 0 0;border:1.5px solid #f3c2c2;border-radius:10px;padding:2px 8px 6px;background:#fff8f8"><div style="margin:6px 0 0;font-weight:800;font-size:11px;color:#a33">EXPENSES</div>'
+      +R('\ud83d\ude9a Delivery charge (rider paid)',n(f.dc))+rid+R('\ud83d\udce2 Boosting',n(f.b))+R('Emon expense',n(f.em))+R('\ud83c\udfe0 Store rent',n(f.rt))
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0 0;border-top:2px solid #a33;font-size:13px;font-weight:800;color:#a33"><span>Total expenses</span><span>QR '+n(f.te)+'</span></div></div>'
+      +'<div style="margin:10px 0 0;border:1.5px solid #f5d98a;border-radius:10px;padding:6px 8px;background:#fffaf0;display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#8a5a00"><span>\ud83d\udc5f Shoes expense</span><span>QR '+n(f.sh)+'</span></div></div>'};
+  var tb='<div style="display:flex;gap:5px;margin:0 8px 7px"><b onclick="MS(0)" style="flex:1;text-align:center;padding:5px;border-radius:8px;font-size:11px;cursor:pointer;background:'+(MM?'#fff':'#6d4aff;color:#fff')+'">\ud83d\udcc5 Daily</b><b onclick="MS(1)" style="flex:1;text-align:center;padding:5px;border-radius:8px;font-size:11px;cursor:pointer;background:'+(MM?'#6d4aff;color:#fff':'#fff')+'">\ud83d\uddd3 Monthly ('+esc(String(F2[2].d||'').split(' \u2192')[0])+' \u2192)</b></div>';
+  var tq=todayQ();
+  $('mn').innerHTML=tb+(MM?card(F2[2],'\ud83d\uddd3 '+esc(F2[2].d)):card(F2[0],'\ud83d\udcc5 Today \u00b7 '+esc(F2[0].d))+card(F2[1],'\u23ee Yesterday \u00b7 '+esc(F2[1].d)))}
+function mny(){
+  if(SNAP&&SNAP.fin2&&SNAP.fin2.length===3){try{return mny2(SNAP.fin2)}catch(e){console.log('mny2',e)}}
+  var F=(SNAP.fin||[]),tq=todayQ();
+  var R=function(l,v,c){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #eee;font-size:13px"><span>'+l+'</span><b style="color:'+(c||'#222')+'">QR '+v+'</b></div>'};
+  $('mn').innerHTML=F.length?F.map(function(f,i){var pc=f.profit>=0?'#2e7d32':'#c62828';
+    return '<div class="br"><div class="h"><span>'+(f.d===tq?'\ud83d\udcc5 Today':'\u23ee Yesterday')+' \u00b7 '+esc(f.d)+'</span><span style="font-weight:600;color:#6b7090">'+f.dn+' done \u00b7 '+f.cn+' cancel</span></div>'
+    +'<div style="text-align:center;margin:8px 0 4px"><div style="font-size:11px;color:#6b7090">PROFIT</div><div style="font-size:30px;font-weight:800;color:'+pc+'">QR '+f.profit+'</div></div>'
+    +R('Total amount (Done)',f.tot)
+    +'<div style="margin:10px 0 2px;font-weight:800;font-size:12px;color:#a33">EXPENSES \u00b7 QR '+f.ex+'</div>'
+    +R('\ud83d\udce2 Boosting',f.b)+R('\ud83d\ude9a Delivery charge (rider paid)',f.rd)+R('\ud83c\udfea Party payment',f.pp)+R('\ud83c\udfe0 Shop rent',f.rt)+R('Emon expense',f.em)+R('\ud83d\udc5f Shoes expense',f.sh)+'</div>'}).join(''):'<div class="foot">Open the New Rima app once to load the figures</div>'}
+function T(k){TAB=k;$('mn').style.display=k==4?'':'none';$('t4').className=k==4?'on':'';$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
+/* ---------- start ---------- */
+function start(){
+  db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(e){SNAP={on:false,err:String(e&&e.code||'error')};R()});
+  db.collection('newrima').doc('daily_edits').onSnapshot(function(x){EDITS=(x.exists&&x.data().list)||[];if(SNAP)R()},function(){});
+}
+start();
+</script></body></html>
