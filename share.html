@@ -39,6 +39,7 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 .m .tx{flex:1}.m .tx .n{font-weight:700;font-size:10px;display:flex;justify-content:space-between}
 .m .tx .s2{color:var(--mut);font-size:9px}
 .z{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.z i{font-style:normal;font-size:9px;background:rgba(109,74,255,.12);color:var(--vio);padding:1px 5px;border-radius:6px;font-weight:700}
+.pc{font-size:8.5px;font-weight:800;background:#fff4d6;color:#8a5a00;border:1px solid #f5a524;border-radius:99px;padding:0 6px;margin-left:3px}
 .foot{margin:12px;color:var(--mut);font-size:9px;text-align:center}
 #gate,#closed{position:fixed;inset:0;background:linear-gradient(135deg,#6d4aff,#0ea5e9);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
 .bx{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:300px;text-align:center}
@@ -118,15 +119,17 @@ function CN(id,g){delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
 function CG(id){var g=+$('g'+id).value||0;delete ASK[id];push({act:'st',oid:id,st:'cancel',got:g})}
 function SV(id){var n=$('en'+id).value.trim(),a=+$('ea'+id).value;delete EDT[id];push({act:'ed',oid:id,n:n,pa:isNaN(a)?null:a})}
 /* ---------- inventory ---------- */
+var PRICE={'new balance 530':85,'samba':72,'new balance 9060':58,'till':90,'campus':78,'puma':85,'taiger':82};
+function pr(p){var v=PRICE[String(p.n||'').trim().toLowerCase()];return v||0}
 function inv(){
-  var S=(SNAP.shoes||[]),tot=0,B={};
-  S.forEach(function(p){tot+=p.t;(B[p.b]=B[p.b]||[]).push(p)});
-  var h='<div class="br" style="background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff"><div class="h"><span>👟 Total shoes</span><span>'+tot+' pairs</span></div></div>';
+  var S=(SNAP.shoes||[]),tot=0,val=0,B={};
+  S.forEach(function(p){tot+=p.t;val+=p.t*pr(p);(B[p.b]=B[p.b]||[]).push(p)});
+  var h='<div class="br" style="background:linear-gradient(135deg,#6d4aff,#0ea5e9);color:#fff"><div class="h"><span>👟 Total shoes</span><span>'+tot+' pairs'+(val?'<small style="display:block;text-align:right;font-size:7.5px;font-weight:600;opacity:.6">QR '+val+'</small>':'')+'</span></div></div>';
   Object.keys(B).sort().forEach(function(b){var c=0;B[b].forEach(function(p){c+=p.t});
     h+='<div class="br"><div class="h" style="cursor:pointer" onclick="OPEN[\''+esc(b).replace(/'/g,'')+'\']=!OPEN[\''+esc(b).replace(/'/g,'')+'\'];inv2()"><span>'+esc(b)+'</span><span>'+c+' pairs ▾</span></div>';
     if(OPEN[b.replace(/'/g,'')])B[b].forEach(function(p){
       var sz=Object.keys(p.st).filter(function(z){return +p.st[z]>0}).sort(function(a,b){return a-b}).map(function(z){return '<i>'+esc(z)+' × '+p.st[z]+'</i>'}).join('');
-      h+='<div class="m"><div class="ph">'+(p.im?'<img src="'+esc(thumb(p.im))+'" draggable="false" alt="">':'')+'<i></i></div><div class="tx"><div class="n"><span>'+esc(p.n)+'</span><span>'+p.t+' pairs</span></div><div class="s2">'+esc([p.c,p.m].filter(Boolean).join(' · '))+'</div><div class="z">'+sz+'</div></div></div>'});
+      h+='<div class="m"><div class="ph">'+(p.im?'<img src="'+esc(thumb(p.im))+'" draggable="false" alt="">':'')+'<i></i></div><div class="tx"><div class="n"><span>'+esc(p.n)+(pr(p)?' <b class="pc">QR '+pr(p)+'</b>':'')+'</span><span>'+p.t+' pairs</span></div><div class="s2">'+esc([p.c,p.m].filter(Boolean).join(' · '))+'</div><div class="z">'+sz+'</div></div></div>'});
     h+='</div>'});
   $('inv').innerHTML=h}
 function inv2(){inv()}
