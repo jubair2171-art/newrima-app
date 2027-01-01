@@ -58,8 +58,8 @@ input{font:inherit;font-size:10px;width:62px;padding:4px;border-radius:7px;borde
 <div class="top"><b>🛵 New Rima Daily Update</b><span><span id="dt"></span><u onclick="OUT()">sign out</u></span></div>
 <div id="tp" style="display:none"><div class="sum"><div class="s a"><small>✅ Delivered</small><b id="n">0</b></div><div class="s b"><small>💰 Amount</small><b id="amt">0</b></div><div class="s g"><small>📈 Profit</small><b id="pf">–</b></div></div>
 <div class="row3"><span class="d">✓ <b id="nd">0</b></span><span class="c">✕ <b id="nc">0</b></span><span class="d">💵 DC <b id="ndc">0</b></span></div></div>
-<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t4" onclick="T(4)">💰 Money</b><b id="t3" onclick="T(3)">📝 Edit log</b></div>
-<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div><div id="mn" style="display:none"></div>
+<div class="tabs"><b class="on" id="t1" onclick="T(1)">📅 Orders</b><b id="t2" onclick="T(2)">👟 Inventory</b><b id="t4" onclick="T(4)">💰 Money</b><b id="t3" onclick="T(3)">📝 Edit log</b><b id="t5" onclick="T(5)">📄 Reports</b></div>
+<div id="list"></div><div id="inv" style="display:none"></div><div id="lg" style="display:none"></div><div id="mn" style="display:none"></div><div id="rp" style="display:none"><div class="br"><div class="h"><span>📄 Previous Reports</span></div><a href="reports/NewRima-Report-December-2026.pdf" target="_blank" style="display:block;margin-top:8px;padding:10px;border-radius:10px;background:rgba(109,74,255,.10);color:#6d4aff;font-weight:800;font-size:12px;text-decoration:none">📄 December 2026 — Full Report (PDF)<br><small style="font-weight:600;color:#666">Tap to open or download</small></a></div></div>
 <div class="foot" id="ft"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -147,7 +147,7 @@ function mny(){
     +R('Total amount (Done)',f.tot)
     +'<div style="margin:10px 0 2px;font-weight:800;font-size:12px;color:#a33">EXPENSES \u00b7 QR '+f.ex+'</div>'
     +R('\ud83d\udce2 Boosting',f.b)+(f.rk!=null?R('\ud83d\ude9a First Rider (Rakib)',f.rk)+R('\ud83d\ude9a Other Riders',f.ot):R('\ud83d\ude9a Delivery charge (rider paid)',f.rd))+R('\ud83c\udfea Party payment',f.pp)+R('\ud83c\udfe0 Shop rent',f.rt)+R('Emon expense',f.em)+R('\ud83d\udc5f Shoes expense',f.sh)+'</div>'}).join(''):'<div class="foot">Open the New Rima app once to load the figures</div>'}
-function T(k){TAB=k;$('mn').style.display=k==4?'':'none';$('t4').className=k==4?'on':'';$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
+function T(k){TAB=k;$('rp').style.display=k==5?'':'none';$('t5').className=k==5?'on':'';$('mn').style.display=k==4?'':'none';$('t4').className=k==4?'on':'';$('list').style.display=k==1?'':'none';$('inv').style.display=k==2?'':'none';$('lg').style.display=k==3?'':'none';$('tp').style.display=k==1?'':'none';$('t1').className=k==1?'on':'';$('t2').className=k==2?'on':'';$('t3').className=k==3?'on':''}
 /* ---------- start ---------- */
 function start(){
   db.collection('newrima').doc('daily_share').onSnapshot(function(x){SNAP=x.exists?x.data():{on:false};R()},function(e){SNAP={on:false,err:String(e&&e.code||'error')};R()});
